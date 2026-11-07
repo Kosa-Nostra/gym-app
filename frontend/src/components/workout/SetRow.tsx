@@ -1,0 +1,176 @@
+import React, { useState } from 'react';
+import { Check, Flame, ChevronDown } from 'lucide-react';
+import clsx from 'clsx';
+import type { SessionSet, CompleteSetData } from '../../types';
+import { RPESelector } from './RPESelector';
+import { AutoregBadge } from './AutoregBadge';
+
+interface SetRowProps {
+  set: SessionSet;
+  isActive: boolean;
+  onComplete: (setId: string, data: CompleteSetData) => Promise<void>;
+  isLoading?: boolean;
+}
+
+export const SetRow: React.FC<SetRowProps> = ({
+  set,
+  isActive,
+  onComplete,
+  isLoading = false,
+}) => {
+  const [factWeight, setFactWeight] = useState<number>(set.fact_weight ?? set.plan_weight);
+  const [factReps, setFactReps] = useState<number>(set.fact_reps ?? set.plan_reps);
+  const [factRpe, setFactRpe] = useState<number>(set.fact_rpe ?? set.plan_rpe);
+  const [isRpeOpen, setIsRpeOpen] = useState(false);
+
+  const handleComplete = async () => {
+    await onComplete(set.id, {
+      fact_weight: Number(factWeight),
+      fact_reps: Number(factReps),
+      fact_rpe: Number(factRpe),
+      set_type: set.set_type,
+    });
+    setIsRpeOpen(false);
+  };
+
+  if (set.is_completed) {
+    return (
+      <div className="p-3 rounded-2xl bg-slate-900/40 border border-slate-800/60 transition space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+              <Check className="w-3.5 h-3.5" />
+            </div>
+            <span className="font-semibold text-slate-300">Сет #{set.set_order}</span>
+            {set.set_type === 'work' && (
+              <span className="inline-flex items-center gap-0.5 text-[10px] text-amber-400 font-medium bg-amber-400/10 px-1.5 py-0.5 rounded-md">
+                <Flame className="w-2.5 h-2.5" /> Hard
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 text-slate-200 font-medium">
+            <span>
+              <strong className="text-white">{set.fact_weight}</strong> кг ×{' '}
+              <strong className="text-white">{set.fact_reps}</strong>
+            </span>
+            <span className="text-indigo-400 font-semibold bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20">
+              RPE {set.fact_rpe}
+            </span>
+          </div>
+        </div>
+
+        {set.recommended_next_weight && (
+          <div className="pt-1">
+            <AutoregBadge
+              deltaRpe={set.delta_rpe}
+              recommendedWeight={set.recommended_next_weight}
+              currentWeight={set.fact_weight}
+              e1rm={set.computed_e1rm}
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={clsx(
+        'p-3 sm:p-4 rounded-2xl border transition-all duration-200 space-y-3',
+        isActive
+          ? 'bg-slate-900 border-indigo-500/50 shadow-lg shadow-indigo-500/5'
+          : 'bg-slate-900/60 border-slate-800/80 opacity-90'
+      )}
+    >
+      {/* Верхняя плашка с планом */}
+      <div className="flex items-center justify-between text-xs">
+        <div className="flex items-center gap-2">
+          <div className={clsx(
+            'w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs',
+            isActive ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'
+          )}>
+            {set.set_order}
+          </div>
+          <span className="font-semibold text-slate-200">Сет #{set.set_order}</span>
+        </div>
+
+        <div className="text-[11px] text-slate-400">
+          План:{' '}
+          <span className="text-slate-200 font-medium">
+            {set.plan_weight} кг × {set.plan_reps} @ RPE {set.plan_rpe}
+          </span>
+        </div>
+      </div>
+
+      {/* Инпуты ввода фактических данных */}
+      <div className="grid grid-cols-3 gap-2">
+        <div>
+          <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
+            Вес (кг)
+          </label>
+          <input
+            type="number"
+            step="0.5"
+            value={factWeight}
+            onChange={(e) => setFactWeight(Number(e.target.value))}
+            className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-center text-sm font-bold text-white focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
+            Повторы
+          </label>
+          <input
+            type="number"
+            min="1"
+            max="30"
+            value={factReps}
+            onChange={(e) => setFactReps(Number(e.target.value))}
+            className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-center text-sm font-bold text-white focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
+            RPE Факт
+          </label>
+          <button
+            type="button"
+            onClick={() => setIsRpeOpen(!isRpeOpen)}
+            className="w-full px-2.5 py-2 bg-indigo-600/20 border border-indigo-500/40 rounded-xl text-center text-sm font-black text-indigo-400 flex items-center justify-center gap-1 active:scale-95 transition"
+          >
+            <span>{factRpe.toFixed(1)}</span>
+            <ChevronDown className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+
+      {/* Раскрывающийся выбор RPE */}
+      {isRpeOpen && (
+        <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl animate-in slide-in-from-top-2 duration-150">
+          <RPESelector
+            value={factRpe}
+            onChange={(val) => {
+              setFactRpe(val);
+              setIsRpeOpen(false);
+            }}
+          />
+        </div>
+      )}
+
+      {/* Кнопка завершить сет */}
+      <button
+        type="button"
+        disabled={isLoading}
+        onClick={handleComplete}
+        className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 active:scale-98 transition disabled:opacity-50 cursor-pointer"
+      >
+        <Check className="w-4 h-4" />
+        <span>Завершить сет #{set.set_order}</span>
+      </button>
+    </div>
+  );
+};
+

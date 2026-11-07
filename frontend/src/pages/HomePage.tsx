@@ -1,0 +1,213 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Play, Dumbbell, Calendar, Flame, Activity, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { useAuthStore } from '../stores/authStore';
+import { useSessionStore } from '../stores/sessionStore';
+import { usePrograms, useSessionsHistory, useFatigueStatus } from '../hooks/useQueries';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Badge } from '../components/ui/Badge';
+
+export const HomePage: React.FC = () => {
+  const navigate = useNavigate();
+  const { user } = useAuthStore();
+  const { activeSession, startSession } = useSessionStore();
+  const { data: programs } = usePrograms();
+  const { data: history } = useSessionsHistory(0, 3);
+  const { data: fatigue } = useFatigueStatus();
+
+  // Активная программа (первая со статусом is_active или первая из списка)
+  const activeProgram = programs?.find((p) => p.is_active) || programs?.[0];
+
+  const handleStartWorkout = async (workoutId?: string) => {
+    const session = await startSession(workoutId);
+    navigate(`/workout/${session.id}`);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Приветствие */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-black text-white tracking-tight">
+            Привет, {user?.full_name?.split(' ')[0] || 'Атлет'}! 👋
+          </h2>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Готовы к сегодняшней тренировке? Авторегуляция активна.
+          </p>
+        </div>
+
+        <div className="text-right">
+          <Badge variant="primary" size="sm">
+            k={user?.sensitivity_k ?? 0.03}
+          </Badge>
+          <div className="text-[10px] text-slate-500 mt-1">Шаг: {user?.weight_step ?? 2.5} кг</div>
+        </div>
+      </div>
+
+      {/* Предупреждение Deload */}
+      {fatigue?.needs_deload && (
+        <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="text-xs space-y-1">
+            <h4 className="font-bold text-amber-300">Рекомендуется Deload-неделя</h4>
+            <p className="text-amber-200/90 leading-relaxed">{fatigue.recommendation}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Карточка активной / продолжения сессии */}
+      {activeSession ? (
+        <Card variant="glow" className="p-5 space-y-4 border-indigo-500/40">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                Тренировка в процессе
+              </span>
+            </div>
+            <Badge variant="slate" size="sm">
+              {activeSession.sets.filter((s) => s.is_completed).length} / {activeSession.sets.length} сетов
+            </Badge>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-black text-white">Активная тренировочная сессия</h3>
+            <p className="text-xs text-slate-400 mt-1">
+              Тоннаж: <strong className="text-slate-200">{activeSession.total_tonnage} кг</strong> •
+              Hard Sets: <strong className="text-amber-400">{activeSession.hard_sets_count}</strong>
+            </p>
+          </div>
+
+          <Button
+            fullWidth
+            variant="primary"
+            onClick={() => navigate(`/workout/${activeSession.id}`)}
+          >
+            <Play className="w-4 h-4 mr-2 fill-current" />
+            Продолжить тренировку
+          </Button>
+        </Card>
+      ) : activeProgram ? (
+        <Card className="p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">
+              Текущая программа
+            </span>
+            <Badge variant="primary" size="sm">
+              {activeProgram.periodization.toUpperCase()}
+            </Badge>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-bold text-white">{activeProgram.title}</h3>
+            {activeProgram.description && (
+              <p className="text-xs text-slate-400 mt-1 line-clamp-2">
+                {activeProgram.description}
+              </p>
+            )}
+          </div>
+
+          <div className="flex gap-3">
+            <Button
+              fullWidth
+              variant="primary"
+              onClick={() => handleStartWorkout(activeProgram.workouts?.[0]?.id)}
+            >
+              <Play className="w-4 h-4 mr-2 fill-current" />
+              Начать тренировку
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => navigate(`/programs/${activeProgram.id}`)}
+            >
+              Детали
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        <Card className="p-6 text-center space-y-3">
+          <Dumbbell className="w-10 h-10 text-indigo-400 mx-auto" />
+          <h3 className="text-sm font-bold text-white">Нет активной программы</h3>
+          <p className="text-xs text-slate-400 max-w-xs mx-auto">
+            Создайте программу тренировок для индивидуального расчёта нагрузок
+          </p>
+          <Button size="sm" onClick={() => navigate('/programs/new')}>
+            Создать программу
+          </Button>
+        </Card>
+      )}
+
+      {/* Быстрые виджеты */}
+      <div className="grid grid-cols-2 gap-3">
+        <Card
+          variant="interactive"
+          onClick={() => navigate('/analytics')}
+          className="p-4 space-y-2"
+        >
+          <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+            <Activity className="w-4 h-4" />
+          </div>
+          <div className="text-xs font-bold text-white">Прогрессия e1RM</div>
+          <p className="text-[10px] text-slate-400">Графики силы по упражнениям</p>
+        </Card>
+
+        <Card
+          variant="interactive"
+          onClick={() => navigate('/analytics')}
+          className="p-4 space-y-2"
+        >
+          <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+            <Flame className="w-4 h-4" />
+          </div>
+          <div className="text-xs font-bold text-white">Недельный объём</div>
+          <p className="text-[10px] text-slate-400">Баланс Hard Sets по группам</p>
+        </Card>
+      </div>
+
+      {/* История последних сессий */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-white">Недавние тренировки</h3>
+          <span className="text-[11px] text-indigo-400 font-medium">Всего: {history?.length || 0}</span>
+        </div>
+
+        {history && history.length > 0 ? (
+          <div className="space-y-2">
+            {history.map((sess) => (
+              <div
+                key={sess.id}
+                className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">
+                    <Calendar className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-white">
+                      {new Date(sess.start_time).toLocaleDateString('ru-RU', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      Тоннаж: {sess.total_tonnage} кг • {sess.hard_sets_count} hard sets
+                    </div>
+                  </div>
+                </div>
+
+                <Badge variant={sess.is_completed ? 'success' : 'slate'} size="sm">
+                  {sess.is_completed ? 'Завершена' : 'В процессе'}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500 text-center py-4">Пока нет завершённых тренировок</p>
+        )}
+      </div>
+    </div>
+  );
+};
+

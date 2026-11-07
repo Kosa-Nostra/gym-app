@@ -1,0 +1,221 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, Clock, Flame, Weight, AlertTriangle } from 'lucide-react';
+import { useSessionStore } from '../../stores/sessionStore';
+import type { CompleteSetData, SessionSet } from '../../types';
+import { ExerciseCard } from './ExerciseCard';
+import { Button } from '../ui/Button';
+import { Modal } from '../ui/Modal';
+
+export const WorkoutScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const {
+    activeSession,
+    completeSet,
+    finishSession,
+    lastAutoregResult,
+    isLoading,
+  } = useSessionStore();
+
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
+  const [readinessScore, setReadinessScore] = useState(8);
+  const [notes, setNotes] = useState('');
+
+  // Секундомер общей длительности тренировки
+  useEffect(() => {
+    if (!activeSession) return;
+    const startTime = new Date(activeSession.start_time).getTime();
+
+    const interval = setInterval(() => {
+      const now = new Date().getTime();
+      setElapsedSeconds(Math.floor((now - startTime) / 1000));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [activeSession]);
+
+  if (!activeSession) {
+    return (
+      <div className="text-center py-12 space-y-4">
+        <p className="text-slate-400">Нет активной тренировочной сессии</p>
+        <Button onClick={() => navigate('/programs')}>Выбрать программу</Button>
+      </div>
+    );
+  }
+
+  // Группировка подходов по упражнениям
+  const groupedSets = activeSession.sets.reduce((acc, set) => {
+    const key = set.exercise_name || set.exercise_id;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(set);
+    return acc;
+  }, {} as Record<string, SessionSet[]>);
+
+  const formatElapsed = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  };
+
+  const handleCompleteSet = async (setId: string, data: CompleteSetData) => {
+    await completeSet(setId, data);
+  };
+
+  const handleFinish = async () => {
+    await finishSession({
+      readiness_score: readinessScore,
+      notes: notes || undefined,
+    });
+    setIsFinishModalOpen(false);
+    navigate('/analytics');
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Шапка тренировки */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+          <div>
+            <h2 className="text-lg font-black text-white">Тренировочная сессия</h2>
+            <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
+              <Clock className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Длительность: </span>
+              <strong className="text-slate-200 tabular-nums">{formatElapsed(elapsedSeconds)}</strong>
+            </div>
+          </div>
+
+          <Button
+            size="sm"
+            variant="success"
+            onClick={() => setIsFinishModalOpen(true)}
+            className="rounded-xl"
+          >
+            <CheckCircle2 className="w-4 h-4 mr-1.5" />
+            Завершить
+          </Button>
+        </div>
+
+        {/* Индикаторы метрик сессии */}
+        <div className="grid grid-cols-2 gap-3 pt-3">
+          <div className="p-2.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+              <Weight className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-[10px] uppercase font-bold text-slate-400">Тоннаж</div>
+              <div className="text-sm font-black text-white">
+                {activeSession.total_tonnage} <span className="text-xs text-slate-400 font-normal">кг</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+              <Flame className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-[10px] uppercase font-bold text-slate-400">Hard Sets</div>
+              <div className="text-sm font-black text-white">
+                {activeSession.hard_sets_count}{' '}
+                <span className="text-xs text-slate-400 font-normal">подходов</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Уведомление авторегуляции / делода */}
+        {lastAutoregResult && (
+          <div className="mt-3 p-3 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 text-xs text-indigo-200">
+            <div className="font-semibold text-white mb-0.5">Отклик авторегуляции:</div>
+            <div>{lastAutoregResult.feedback_message}</div>
+          </div>
+        )}
+
+        {lastAutoregResult?.deload_warning && (
+          <div className="mt-2 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>Внимание: Обнаружено накопление усталости. Рекомендуется запланировать разгрузку (Deload)!</span>
+          </div>
+        )}
+      </div>
+
+      {/* Список упражнений */}
+      <div className="space-y-4">
+        {Object.entries(groupedSets).map(([exName, sets]) => (
+          <ExerciseCard
+            key={exName}
+            exerciseName={exName}
+            sets={sets}
+            onCompleteSet={handleCompleteSet}
+            isLoading={isLoading}
+          />
+        ))}
+      </div>
+
+      {/* Модальное окно завершения тренировки */}
+      <Modal
+        isOpen={isFinishModalOpen}
+        onClose={() => setIsFinishModalOpen(false)}
+        title="Завершение тренировки"
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+              Оценка готовности / самочувствия (1–10)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min="1"
+                max="10"
+                value={readinessScore}
+                onChange={(e) => setReadinessScore(Number(e.target.value))}
+                className="w-full accent-indigo-600 cursor-pointer"
+              />
+              <span className="text-base font-black text-indigo-400 w-8 text-center">
+                {readinessScore}
+              </span>
+            </div>
+            <div className="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>1 - Полное истощение</span>
+              <span>10 - Отличное</span>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              Заметки к тренировке
+            </label>
+            <textarea
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Как прошла тренировка? Самочувствие, сон, питание..."
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div className="pt-2 flex gap-3">
+            <Button
+              variant="outline"
+              fullWidth
+              onClick={() => setIsFinishModalOpen(false)}
+            >
+              Отмена
+            </Button>
+            <Button
+              variant="success"
+              fullWidth
+              isLoading={isLoading}
+              onClick={handleFinish}
+            >
+              Подтвердить и сохранить
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
