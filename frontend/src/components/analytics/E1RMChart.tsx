@@ -8,15 +8,24 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import { Dumbbell, ChevronDown } from 'lucide-react';
 import { useE1RMTrend, useExercises } from '../../hooks/useQueries';
+import { ExercisePickerModal } from '../workout/ExercisePickerModal';
+import {
+  getExerciseEquipment,
+  getEquipmentLabel,
+  MUSCLE_LABELS,
+} from '../../utils/exerciseEquipment';
 
 export const E1RMChart: React.FC = () => {
   const { data: exercises } = useExercises();
   const [selectedExerciseId, setSelectedExerciseId] = useState<string>('');
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [period, setPeriod] = useState<string>('90d');
 
   // Устанавливаем первое упражнение по умолчанию
   const currentExId = selectedExerciseId || exercises?.[0]?.id;
+  const currentExercise = exercises?.find((e) => e.id === currentExId) || exercises?.[0];
 
   const { data: trendData, isLoading } = useE1RMTrend(currentExId, period);
 
@@ -38,19 +47,35 @@ export const E1RMChart: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Выбор упражнения */}
-          <select
-            value={currentExId || ''}
-            onChange={(e) => setSelectedExerciseId(e.target.value)}
-            className="px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Кнопка выбора упражнения через всплывающий каталог */}
+          <button
+            type="button"
+            onClick={() => setIsPickerOpen(true)}
+            className="px-3 py-1.5 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-xl text-xs text-slate-200 flex items-center gap-2 group transition cursor-pointer max-w-[280px] shadow-sm"
+            title="Выбрать упражнение из каталога"
           >
-            {exercises?.map((ex) => (
-              <option key={ex.id} value={ex.id}>
-                {ex.name}
-              </option>
-            ))}
-          </select>
+            <Dumbbell className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <div className="truncate text-left flex-1 min-w-0">
+              <div className="font-semibold text-white group-hover:text-indigo-300 truncate">
+                {currentExercise?.name || 'Выбрать упражнение'}
+              </div>
+              {currentExercise && (
+                <div className="text-[10px] text-slate-400 truncate flex items-center gap-1">
+                  <span>
+                    {getEquipmentLabel(
+                      getExerciseEquipment(currentExercise.name, currentExercise.description)
+                    )}
+                  </span>
+                  <span>•</span>
+                  <span>
+                    {MUSCLE_LABELS[currentExercise.primary_muscle] || currentExercise.primary_muscle}
+                  </span>
+                </div>
+              )}
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0 group-hover:text-slate-300 transition-colors ml-1" />
+          </button>
 
           {/* Период */}
           <div className="flex bg-slate-950 border border-slate-800 rounded-xl p-0.5 text-xs">
@@ -121,6 +146,16 @@ export const E1RMChart: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Модальное окно каталога упражнений с поиском, фильтрами и историей */}
+      <ExercisePickerModal
+        isOpen={isPickerOpen}
+        onClose={() => setIsPickerOpen(false)}
+        exercises={exercises || []}
+        selectedExerciseId={currentExId}
+        onSelectExercise={(ex) => setSelectedExerciseId(ex.id)}
+        title="Выбор упражнения для графиков e1RM"
+      />
     </div>
   );
 };

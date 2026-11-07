@@ -1,24 +1,38 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, ChevronRight } from 'lucide-react';
+import { Calendar, ChevronRight, Dumbbell } from 'lucide-react';
 import { E1RMChart } from './E1RMChart';
 import { HardSetsChart } from './HardSetsChart';
 import { FatigueIndicator } from './FatigueIndicator';
-import { useSessionsHistory } from '../../hooks/useQueries';
+import { useSessionsHistory, useExercises } from '../../hooks/useQueries';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
+import { ExercisePickerModal } from '../workout/ExercisePickerModal';
 
 export const AnalyticsDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { data: history } = useSessionsHistory(0, 10);
+  const { data: exercises } = useExercises();
+  const [isCatalogOpen, setIsCatalogOpen] = useState(false);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-black text-white tracking-tight">Аналитический дашборд</h2>
-        <p className="text-xs text-slate-400 mt-1">
-          Метрики авторегуляции, динамика силы и адаптация тренировочного объёма
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-black text-white tracking-tight">Аналитический дашборд</h2>
+          <p className="text-xs text-slate-400 mt-1">
+            Метрики авторегуляции, динамика силы и адаптация тренировочного объёма
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsCatalogOpen(true)}
+          className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500 text-xs text-slate-200 hover:text-white font-semibold flex items-center gap-2 transition cursor-pointer self-start sm:self-auto shadow-md"
+        >
+          <Dumbbell className="w-4 h-4 text-indigo-400" />
+          <span>Каталог упражнений и рекорды</span>
+        </button>
       </div>
 
       <FatigueIndicator />
@@ -80,6 +94,15 @@ export const AnalyticsDashboard: React.FC = () => {
           <p className="text-xs text-slate-500 text-center py-4">Журнал тренировок пуст</p>
         )}
       </div>
+
+      {/* Модальное окно просмотра каталога упражнений со статистикой и историей */}
+      <ExercisePickerModal
+        isOpen={isCatalogOpen}
+        onClose={() => setIsCatalogOpen(false)}
+        exercises={exercises || []}
+        onSelectExercise={() => setIsCatalogOpen(false)}
+        title="Каталог упражнений и рекорды"
+      />
     </div>
   );
 };
