@@ -10,10 +10,18 @@ export const WorkoutPage: React.FC = () => {
   const { activeSession, loadSession, startSession } = useSessionStore();
 
   useEffect(() => {
+    // Если явный sessionId и он не совпадает с активной сессией — загрузить
     if (sessionId && sessionId !== 'new' && (!activeSession || activeSession.id !== sessionId)) {
       loadSession(sessionId);
     }
   }, [sessionId, activeSession, loadSession]);
+
+  // Если запросили /workout/new, но активная сессия уже есть — перейти к ней
+  useEffect(() => {
+    if (sessionId === 'new' && activeSession) {
+      navigate(`/workout/${activeSession.id}`, { replace: true });
+    }
+  }, [sessionId, activeSession, navigate]);
 
   const handleStartBlank = async () => {
     const session = await startSession();

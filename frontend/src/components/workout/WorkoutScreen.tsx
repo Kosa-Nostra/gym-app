@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Clock, Flame, Weight, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Clock, Flame, Weight, AlertTriangle, AlertCircle } from 'lucide-react';
 import { useSessionStore } from '../../stores/sessionStore';
 import type { CompleteSetData, SessionSet } from '../../types';
 import { ExerciseCard } from './ExerciseCard';
@@ -21,6 +21,7 @@ export const WorkoutScreen: React.FC = () => {
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
   const [readinessScore, setReadinessScore] = useState(8);
   const [notes, setNotes] = useState('');
+  const [finishError, setFinishError] = useState<string | null>(null);
 
   // Секундомер общей длительности тренировки
   useEffect(() => {
@@ -63,12 +64,23 @@ export const WorkoutScreen: React.FC = () => {
   };
 
   const handleFinish = async () => {
-    await finishSession({
-      readiness_score: readinessScore,
-      notes: notes || undefined,
-    });
-    setIsFinishModalOpen(false);
-    navigate('/analytics');
+    setFinishError(null);
+    try {
+      await finishSession({
+        readiness_score: readinessScore,
+        notes: notes || undefined,
+      });
+      setIsFinishModalOpen(false);
+      navigate('/');
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.detail
+          ? typeof err.response.data.detail === 'string'
+            ? err.response.data.detail
+            : JSON.stringify(err.response.data.detail)
+          : 'Не удалось завершить тренировку. Попробуйте снова.';
+      setFinishError(msg);
+    }
   };
 
   return (
@@ -196,11 +208,18 @@ export const WorkoutScreen: React.FC = () => {
             />
           </div>
 
+          {finishError && (
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">{finishError}</span>
+            </div>
+          )}
+
           <div className="pt-2 flex gap-3">
             <Button
               variant="outline"
               fullWidth
-              onClick={() => setIsFinishModalOpen(false)}
+              onClick={() => { setIsFinishModalOpen(false); setFinishError(null); }}
             >
               Отмена
             </Button>

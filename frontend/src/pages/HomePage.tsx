@@ -39,7 +39,7 @@ export const HomePage: React.FC = () => {
 
         <div className="text-right">
           <Badge variant="primary" size="sm">
-            k={user?.sensitivity_k ?? 0.03}
+            Прогрессия: {user?.sensitivity_k ?? 0.03}
           </Badge>
           <div className="text-[10px] text-slate-500 mt-1">Шаг: {user?.weight_step ?? 2.5} кг</div>
         </div>

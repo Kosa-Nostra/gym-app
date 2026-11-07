@@ -88,16 +88,16 @@ export const RegisterForm: React.FC = () => {
       <div className="grid grid-cols-2 gap-3 pt-1">
         <div>
           <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            Чувствительность k
+            Скорость прогрессии
           </label>
           <select
             value={sensitivityK}
             onChange={(e) => setSensitivityK(Number(e.target.value))}
             className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           >
-            <option value={0.025}>0.025 (Продвинутый)</option>
-            <option value={0.030}>0.030 (Стандарт)</option>
-            <option value={0.040}>0.040 (Средний)</option>
+            <option value={0.025}>0.025 (Опытный атлет)</option>
+            <option value={0.030}>0.030 (Стандартный, рекомендован)</option>
+            <option value={0.040}>0.040 (Средний уровень)</option>
             <option value={0.050}>0.050 (Новичок)</option>
           </select>
         </div>

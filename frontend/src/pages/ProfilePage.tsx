@@ -83,7 +83,7 @@ export const ProfilePage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Коэффициент чувствительности k
+              Скорость прогрессии
             </label>
             <select
               value={sensitivityK}
@@ -96,7 +96,7 @@ export const ProfilePage: React.FC = () => {
               <option value={0.050}>0.050 — Новички (быстрая адаптация)</option>
             </select>
             <p className="text-[10px] text-slate-500 mt-1">
-              Определяет процент коррекции веса на каждую единицу ΔRPE: W_raw = W × (1 - ΔRPE × k)
+              Чем выше — тем быстрее меняется нагрузка в ответ на отклонение от плана
             </p>
           </div>
 
