@@ -5,7 +5,7 @@
 from uuid import uuid4
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -201,6 +201,37 @@ async def update_program(
         program.is_active = data.is_active
     if data.meta_params is not None:
         program.meta_params = data.meta_params
+
+    if data.workouts is not None:
+        # Удалить старые тренировочные дни программы (каскадно удалятся и workout_exercises)
+        await db.execute(delete(Workout).where(Workout.program_id == program.id))
+        await db.flush()
+
+        # Создать обновленные тренировочные дни с упражнениями
+        for i, wo_data in enumerate(data.workouts, start=1):
+            workout = Workout(
+                id=str(uuid4()),
+                program_id=program.id,
+                title=wo_data.title,
+                day_number=wo_data.day_number,
+                order_index=wo_data.order_index or i,
+            )
+            db.add(workout)
+            await db.flush()
+
+            for j, ex_data in enumerate(wo_data.exercises, start=1):
+                we = WorkoutExercise(
+                    id=str(uuid4()),
+                    workout_id=workout.id,
+                    exercise_id=ex_data.exercise_id,
+                    order_index=ex_data.order_index or j,
+                    target_sets_count=ex_data.target_sets_count,
+                    target_reps=ex_data.target_reps,
+                    target_intensity_pct=ex_data.target_intensity_pct,
+                    target_rpe=ex_data.target_rpe,
+                    rest_seconds=ex_data.rest_seconds,
+                )
+                db.add(we)
 
     await db.commit()
     return await get_program_detail(db, program.id, user_id)

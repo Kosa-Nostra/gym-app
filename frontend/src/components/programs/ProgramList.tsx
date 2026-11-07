@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Calendar, Layers, ChevronRight, Play } from 'lucide-react';
+import { Plus, Calendar, Layers, ChevronRight, Play, Edit3 } from 'lucide-react';
 import { usePrograms } from '../../hooks/useQueries';
 import { useSessionStore } from '../../stores/sessionStore';
 import { Card } from '../ui/Card';
@@ -69,7 +69,19 @@ export const ProgramList: React.FC = () => {
                   )}
                 </div>
 
-                <ChevronRight className="w-5 h-5 text-slate-500 shrink-0 mt-1" />
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/programs/${program.id}/edit`);
+                    }}
+                    className="p-2 rounded-xl text-slate-500 hover:text-indigo-400 hover:bg-slate-800 transition cursor-pointer"
+                    title="Редактировать программу"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" />
+                </div>
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">

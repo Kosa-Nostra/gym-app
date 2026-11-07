@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Play, Layers, Calendar, Trash2 } from 'lucide-react';
+import { ArrowLeft, Play, Layers, Calendar, Trash2, Edit3 } from 'lucide-react';
 import { useProgram, useDeleteProgram } from '../../hooks/useQueries';
 import { useSessionStore } from '../../stores/sessionStore';
 import { Button } from '../ui/Button';
@@ -43,19 +43,32 @@ export const ProgramDetail: React.FC = () => {
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate('/programs')}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Все программы</span>
         </button>
 
-        <button
-          onClick={handleDelete}
-          className="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition text-xs flex items-center gap-1.5"
-        >
-          <Trash2 className="w-4 h-4" />
-          <span className="hidden sm:inline">Удалить</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate(`/programs/${id}/edit`)}
+            className="rounded-xl"
+          >
+            <Edit3 className="w-3.5 h-3.5 mr-1.5" />
+            Редактировать
+          </Button>
+
+          <button
+            onClick={handleDelete}
+            className="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition text-xs flex items-center gap-1.5 cursor-pointer"
+            title="Удалить программу"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Удалить</span>
+          </button>
+        </div>
       </div>
 
       {/* Инфо-блок */}

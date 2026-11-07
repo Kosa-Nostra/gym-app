@@ -75,6 +75,7 @@ class ProgramUpdate(BaseModel):
     microcycles_count: int | None = Field(None, ge=1, le=52)
     is_active: bool | None = None
     meta_params: dict | None = None
+    workouts: list[WorkoutCreate] | None = None
 
 
 class ProgramResponse(BaseModel):

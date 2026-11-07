@@ -49,6 +49,7 @@ export const App: React.FC = () => {
               <Route path="/programs" element={<ProgramsPage />} />
               <Route path="/programs/new" element={<ProgramForm />} />
               <Route path="/programs/:id" element={<ProgramDetail />} />
+              <Route path="/programs/:id/edit" element={<ProgramForm />} />
               <Route path="/workout/:sessionId" element={<WorkoutPage />} />
               <Route path="/analytics" element={<AnalyticsPage />} />
               <Route path="/profile" element={<ProfilePage />} />

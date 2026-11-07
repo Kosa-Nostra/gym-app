@@ -138,6 +138,8 @@ export interface ProgramUpdate {
   periodization?: PeriodizationType;
   microcycles_count?: number;
   is_active?: boolean;
+  meta_params?: Record<string, any>;
+  workouts?: WorkoutCreate[];
 }
 
 // ===================== Session & Set Types =====================
