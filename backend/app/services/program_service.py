@@ -83,8 +83,8 @@ async def create_program(
 async def list_programs(
     db: AsyncSession,
     user_id: str,
-) -> list[ProgramResponse]:
-    """Получить список программ пользователя."""
+) -> list[ProgramDetailResponse]:
+    """Получить список программ пользователя со всеми тренировками и упражнениями."""
     stmt = (
         select(Program)
         .where(Program.user_id == user_id)
@@ -92,7 +92,10 @@ async def list_programs(
     )
     result = await db.execute(stmt)
     programs = result.scalars().all()
-    return [ProgramResponse.model_validate(p) for p in programs]
+    items: list[ProgramDetailResponse] = []
+    for p in programs:
+        items.append(await get_program_detail(db, p.id, user_id))
+    return items
 
 
 async def get_program_detail(

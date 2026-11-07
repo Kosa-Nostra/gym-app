@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Dumbbell, Calendar, Flame, Activity, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Play, Dumbbell, Calendar, Flame, Activity, ShieldCheck, AlertTriangle, ChevronRight } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { usePrograms, useSessionsHistory, useFatigueStatus } from '../hooks/useQueries';
@@ -123,14 +123,30 @@ export const HomePage: React.FC = () => {
             )}
           </div>
 
+          {activeProgram.workouts && activeProgram.workouts.length > 0 && (
+            <div className="text-xs text-slate-300 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+              <span className="text-slate-400">Тренировочный день:</span>
+              <strong className="text-indigo-300 font-semibold">{activeProgram.workouts[0].title}</strong>
+            </div>
+          )}
+
           <div className="flex gap-3">
             <Button
               fullWidth
               variant="primary"
-              onClick={() => handleStartWorkout(activeProgram.workouts?.[0]?.id)}
+              onClick={() => {
+                const workoutId = activeProgram.workouts?.[0]?.id;
+                if (workoutId) {
+                  handleStartWorkout(workoutId);
+                } else {
+                  navigate(`/programs/${activeProgram.id}`);
+                }
+              }}
             >
               <Play className="w-4 h-4 mr-2 fill-current" />
-              Начать тренировку
+              {activeProgram.workouts && activeProgram.workouts.length > 0
+                ? `Начать: ${activeProgram.workouts[0].title}`
+                : 'Начать тренировку'}
             </Button>
             <Button
               variant="secondary"
@@ -192,29 +208,37 @@ export const HomePage: React.FC = () => {
             {history.map((sess) => (
               <div
                 key={sess.id}
-                className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs"
+                onClick={() => navigate(`/workout/${sess.id}`)}
+                className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-850 cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between text-xs group"
+                title="Нажмите, чтобы просмотреть подробности тренировки"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-slate-800 group-hover:bg-indigo-600/20 group-hover:text-indigo-400 text-slate-300 flex items-center justify-center font-bold transition-colors">
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="font-bold text-white">
+                    <div className="font-bold text-white group-hover:text-indigo-300 transition-colors">
                       {new Date(sess.start_time).toLocaleDateString('ru-RU', {
                         weekday: 'short',
                         month: 'short',
                         day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
                       })}
                     </div>
                     <div className="text-[11px] text-slate-400">
                       Тоннаж: {sess.total_tonnage} кг • {sess.hard_sets_count} hard sets
+                      {sess.readiness_score ? ` • Готовность: ${sess.readiness_score}/10` : ''}
                     </div>
                   </div>
                 </div>
 
-                <Badge variant={sess.is_completed ? 'success' : 'slate'} size="sm">
-                  {sess.is_completed ? 'Завершена' : 'В процессе'}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant={sess.is_completed ? 'success' : 'slate'} size="sm">
+                    {sess.is_completed ? 'Завершена' : 'В процессе'}
+                  </Badge>
+                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" />
+                </div>
               </div>
             ))}
           </div>

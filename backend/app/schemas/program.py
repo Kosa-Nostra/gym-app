@@ -88,10 +88,11 @@ class ProgramResponse(BaseModel):
     is_active: bool
     meta_params: dict = {}
     created_at: datetime
+    workouts: list[WorkoutResponse] = []
 
     model_config = {"from_attributes": True}
 
 
 class ProgramDetailResponse(ProgramResponse):
     """Ответ — программа со всеми тренировками и упражнениями."""
-    workouts: list[WorkoutResponse] = []
+    pass

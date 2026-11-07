@@ -1,45 +1,60 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '../stores/sessionStore';
 import { WorkoutScreen } from '../components/workout/WorkoutScreen';
+import { SessionDetailView } from '../components/workout/SessionDetailView';
 import { Button } from '../components/ui/Button';
+import { sessionsApi } from '../api/sessions';
+import type { WorkoutSession } from '../types';
 
 export const WorkoutPage: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { activeSession, loadSession, clearSession, startSession } = useSessionStore();
-  // Флаг: не грузить сессию повторно если уже идёт загрузка или компонент размонтирован
-  const loadingRef = useRef(false);
+  const [completedSession, setCompletedSession] = useState<WorkoutSession | null>(null);
+  const [isLoadingCompleted, setIsLoadingCompleted] = useState(false);
+  const loadingRef = useRef<string | null>(null);
 
   useEffect(() => {
-    // Загружаем только если sessionId реальный, и сессия ещё не загружена для этого id
-    // Намеренно НЕ включаем activeSession в deps — иначе после finishSession()
-    // обнуление activeSession тригерило бы повторный loadSession и возвращало сессию назад.
     if (!sessionId || sessionId === 'new') return;
-    if (activeSession?.id === sessionId) return; // уже загружена
-    if (loadingRef.current) return;
 
-    loadingRef.current = true;
-    loadSession(sessionId)
+    // Если это активная незавершенная сессия в store — ничего подгружать не нужно
+    if (activeSession?.id === sessionId && !activeSession.is_completed) {
+      setCompletedSession(null);
+      return;
+    }
+
+    // Избегаем повторных запросов на один и тот же ID
+    if (loadingRef.current === sessionId) return;
+    loadingRef.current = sessionId;
+
+    setIsLoadingCompleted(true);
+    sessionsApi.getById(sessionId)
       .then((session) => {
-        // Если загруженная сессия завершена — не держать её как "активную"
         if (session.is_completed) {
-          clearSession();
-          navigate('/', { replace: true });
+          // Завершенная сессия — показываем просмотр деталей
+          setCompletedSession(session);
+          // Гарантируем, что завершенная сессия не числится как текущая активная
+          if (activeSession?.id === sessionId) {
+            clearSession();
+          }
+        } else {
+          // Незавершенная сессия — загружаем в активное хранилище
+          setCompletedSession(null);
+          loadSession(sessionId);
         }
       })
       .catch(() => {
-        // Сессия не найдена — сбросить и уйти на главную
         clearSession();
         navigate('/', { replace: true });
       })
       .finally(() => {
-        loadingRef.current = false;
+        setIsLoadingCompleted(false);
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]); // только sessionId — намеренно
+  }, [sessionId]);
 
-  // Если запросили /workout/new, но активная сессия уже есть — перейти к ней
+  // Если запросили /workout/new, но активная сессия уже есть и не завершена
   useEffect(() => {
     if (sessionId === 'new' && activeSession && !activeSession.is_completed) {
       navigate(`/workout/${activeSession.id}`, { replace: true });
@@ -51,6 +66,26 @@ export const WorkoutPage: React.FC = () => {
     navigate(`/workout/${session.id}`);
   };
 
+  // Экран загрузки
+  if (isLoadingCompleted) {
+    return (
+      <div className="text-center py-20 text-slate-400 text-xs animate-pulse">
+        Загрузка данных тренировки...
+      </div>
+    );
+  }
+
+  // Если сессия завершена — отображаем экран детального просмотра прошедшей тренировки
+  if (completedSession) {
+    return (
+      <SessionDetailView
+        session={completedSession}
+        onBack={() => navigate(-1)}
+      />
+    );
+  }
+
+  // Меню выбора старта новой тренировки
   if (sessionId === 'new' && (!activeSession || activeSession.is_completed)) {
     return (
       <div className="text-center py-12 space-y-4 max-w-sm mx-auto">

@@ -174,15 +174,37 @@ export const WorkoutScreen: React.FC = () => {
 
       {/* Список упражнений */}
       <div className="space-y-4">
-        {Object.entries(groupedSets).map(([exName, sets]) => (
-          <ExerciseCard
-            key={exName}
-            exerciseName={exName}
-            sets={sets}
-            onCompleteSet={handleCompleteSet}
-            isLoading={isLoading}
-          />
-        ))}
+        {Object.keys(groupedSets).length === 0 ? (
+          <div className="p-8 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto text-xl">
+              🏋️
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-white">В тренировке пока нет упражнений</h3>
+              <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
+                Эта тренировка была запущена без привязки к тренировочному дню. Вы можете выбрать готовую программу с упражнениями или завершить сессию.
+              </p>
+            </div>
+            <div className="flex justify-center gap-3 pt-2">
+              <Button size="sm" onClick={() => navigate('/programs')}>
+                Выбрать программу
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setIsFinishModalOpen(true)}>
+                Завершить сессию
+              </Button>
+            </div>
+          </div>
+        ) : (
+          Object.entries(groupedSets).map(([exName, sets]) => (
+            <ExerciseCard
+              key={exName}
+              exerciseName={exName}
+              sets={sets}
+              onCompleteSet={handleCompleteSet}
+              isLoading={isLoading}
+            />
+          ))
+        )}
       </div>
 
       {/* Модальное окно завершения тренировки */}

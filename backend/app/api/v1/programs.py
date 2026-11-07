@@ -26,11 +26,11 @@ async def create_program(
     return await program_service.create_program(db, data, user.id)
 
 
-@router.get("", response_model=list[ProgramResponse])
+@router.get("", response_model=list[ProgramDetailResponse])
 async def list_programs(
     db: DBSession,
     user: CurrentUser,
-) -> list[ProgramResponse]:
+) -> list[ProgramDetailResponse]:
     """Получить список программ текущего пользователя."""
     return await program_service.list_programs(db, user.id)
 
