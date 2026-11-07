@@ -12,3 +12,4 @@ if [ ! -d "node_modules" ]; then
 fi
 
 npm run dev
+
