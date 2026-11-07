@@ -74,11 +74,18 @@ export const WorkoutScreen: React.FC = () => {
       setIsFinishModalOpen(false);
       navigate('/', { replace: true });
     } catch (err: any) {
-      const status = err?.response?.status;
+      const status = err?.response?.status || err?.status;
       const detail = err?.response?.data?.detail;
 
-      // Если 404 или сессия уже завершена — в любом случае сбрасываем и уходим на главную
-      if (status === 404 || detail === 'Сессия уже завершена') {
+      // Если 404 или сессия не найдена / уже завершена — в любом случае сбрасываем и уходим на главную
+      const isStaleSession =
+        status === 404 ||
+        (typeof detail === 'string' &&
+          (detail.includes('не найдена') ||
+            detail.includes('не найдено') ||
+            detail.includes('завершена')));
+
+      if (isStaleSession) {
         clearSession();
         setIsFinishModalOpen(false);
         navigate('/', { replace: true });
@@ -251,9 +258,24 @@ export const WorkoutScreen: React.FC = () => {
           </div>
 
           {finishError && (
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span className="leading-relaxed">{finishError}</span>
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs space-y-2">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">{finishError}</span>
+              </div>
+              <div className="pt-1 border-t border-rose-500/20 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearSession();
+                    setIsFinishModalOpen(false);
+                    navigate('/', { replace: true });
+                  }}
+                  className="text-[11px] font-semibold text-rose-300 hover:text-white underline cursor-pointer"
+                >
+                  Сбросить сессию и вернуться на главную
+                </button>
+              </div>
             </div>
           )}
 

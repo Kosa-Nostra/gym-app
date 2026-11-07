@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Plus, Trash2, ArrowLeft, Save, Edit3 } from 'lucide-react';
+import { Plus, Trash2, ArrowLeft, Save, Edit3, Dumbbell } from 'lucide-react';
 import { useCreateProgram, useUpdateProgram, useProgram, useExercises } from '../../hooks/useQueries';
-import type { PeriodizationType, WorkoutCreate, WorkoutExerciseCreate } from '../../types';
+import type { PeriodizationType, WorkoutCreate, WorkoutExerciseCreate, Exercise } from '../../types';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
+import { ExercisePickerModal } from '../workout/ExercisePickerModal';
+import {
+  getExerciseEquipment,
+  getEquipmentLabel,
+  MUSCLE_LABELS,
+} from '../../utils/exerciseEquipment';
 
 export const ProgramForm: React.FC = () => {
   const { id } = useParams<{ id?: string }>();
@@ -27,6 +33,17 @@ export const ProgramForm: React.FC = () => {
       exercises: [],
     },
   ]);
+
+  // Состояние модального окна выбора упражнений
+  const [pickerState, setPickerState] = useState<{
+    isOpen: boolean;
+    dayIndex: number;
+    exIndex: number | null;
+  }>({
+    isOpen: false,
+    dayIndex: 0,
+    exIndex: null,
+  });
 
   // Заполнение формы данными существующей программы при редактировании
   useEffect(() => {
@@ -73,19 +90,44 @@ export const ProgramForm: React.FC = () => {
     setWorkouts(workouts.filter((_, i) => i !== index));
   };
 
-  const addExerciseToDay = (dayIndex: number) => {
-    if (!exercises || exercises.length === 0) return;
-    const firstEx = exercises[0];
-
-    const updated = [...workouts];
-    updated[dayIndex].exercises.push({
-      exercise_id: firstEx.id,
-      order_index: updated[dayIndex].exercises.length + 1,
-      target_sets_count: 3,
-      target_reps: 5,
-      target_rpe: 8.0,
-      rest_seconds: 180,
+  const openAddExerciseModal = (dayIndex: number) => {
+    setPickerState({
+      isOpen: true,
+      dayIndex,
+      exIndex: null,
     });
+  };
+
+  const openChangeExerciseModal = (dayIndex: number, exIndex: number) => {
+    setPickerState({
+      isOpen: true,
+      dayIndex,
+      exIndex,
+    });
+  };
+
+  const handleSelectExercise = (selectedEx: Exercise) => {
+    const { dayIndex, exIndex } = pickerState;
+    const updated = [...workouts];
+
+    if (exIndex === null) {
+      // Добавляем новое упражнение в тренировочный день
+      updated[dayIndex].exercises.push({
+        exercise_id: selectedEx.id,
+        order_index: updated[dayIndex].exercises.length + 1,
+        target_sets_count: 3,
+        target_reps: selectedEx.is_compound ? 5 : 10,
+        target_rpe: 8.0,
+        rest_seconds: selectedEx.is_compound ? 180 : 90,
+      });
+    } else {
+      // Заменяем существующее упражнение
+      updated[dayIndex].exercises[exIndex] = {
+        ...updated[dayIndex].exercises[exIndex],
+        exercise_id: selectedEx.id,
+      };
+    }
+
     setWorkouts(updated);
   };
 
@@ -290,100 +332,128 @@ export const ProgramForm: React.FC = () => {
 
             {/* Список упражнений в дне */}
             <div className="space-y-3">
-              {workout.exercises.map((ex, exIdx) => (
-                <div
-                  key={exIdx}
-                  className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                >
-                  <div className="flex-1">
-                    <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
-                      Упражнение
-                    </label>
-                    <select
-                      value={ex.exercise_id}
-                      onChange={(e) =>
-                        updateExerciseField(dayIdx, exIdx, 'exercise_id', e.target.value)
-                      }
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 focus:outline-none"
-                    >
-                      {exercises?.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+              {workout.exercises.map((ex, exIdx) => {
+                const currentEx = exercises?.find((item) => item.id === ex.exercise_id);
+                const eqType = currentEx ? getExerciseEquipment(currentEx.name, currentEx.description) : 'barbell';
 
-                  <div className="grid grid-cols-3 gap-2 sm:w-64">
-                    <div>
-                      <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
-                        Сеты
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="20"
-                        value={ex.target_sets_count}
-                        onChange={(e) =>
-                          updateExerciseField(
-                            dayIdx,
-                            exIdx,
-                            'target_sets_count',
-                            Number(e.target.value)
-                          )
-                        }
-                        className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-200"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
-                        Повторы
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="50"
-                        value={ex.target_reps}
-                        onChange={(e) =>
-                          updateExerciseField(dayIdx, exIdx, 'target_reps', Number(e.target.value))
-                        }
-                        className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-200"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
-                        RPE
-                      </label>
-                      <input
-                        type="number"
-                        step="0.5"
-                        min="6.0"
-                        max="10.0"
-                        value={ex.target_rpe}
-                        onChange={(e) =>
-                          updateExerciseField(dayIdx, exIdx, 'target_rpe', Number(e.target.value))
-                        }
-                        className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-indigo-400 font-bold"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => removeExerciseFromDay(dayIdx, exIdx)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition self-end sm:self-center cursor-pointer"
-                    title="Удалить упражнение"
+                return (
+                  <div
+                    key={exIdx}
+                    className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
+                    <div className="flex-1 min-w-0">
+                      <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                        Упражнение
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => openChangeExerciseModal(dayIdx, exIdx)}
+                        className="w-full text-left p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/60 hover:bg-slate-850 transition flex items-center justify-between gap-2 group cursor-pointer"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="font-semibold text-slate-100 group-hover:text-indigo-300 truncate text-xs flex items-center gap-1.5">
+                            <Dumbbell className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                            <span className="truncate">{currentEx?.name || 'Выберите упражнение'}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-1 text-[10px] text-slate-400">
+                            {currentEx ? (
+                              <>
+                                <span className="text-slate-300 font-medium">
+                                  {getEquipmentLabel(eqType)}
+                                </span>
+                                <span>•</span>
+                                <span className="text-slate-400">
+                                  {MUSCLE_LABELS[currentEx.primary_muscle] || currentEx.primary_muscle}
+                                </span>
+                                {currentEx.is_compound && (
+                                  <>
+                                    <span>•</span>
+                                    <span className="text-indigo-400 font-semibold">Базовое</span>
+                                  </>
+                                )}
+                              </>
+                            ) : (
+                              <span className="text-slate-500">Нажмите, чтобы выбрать</span>
+                            )}
+                          </div>
+                        </div>
+                        <span className="text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-slate-300 group-hover:text-white group-hover:bg-indigo-600 transition shrink-0 font-medium">
+                          Сменить
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 sm:w-64">
+                      <div>
+                        <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                          Сеты
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="20"
+                          value={ex.target_sets_count}
+                          onChange={(e) =>
+                            updateExerciseField(
+                              dayIdx,
+                              exIdx,
+                              'target_sets_count',
+                              Number(e.target.value)
+                            )
+                          }
+                          className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-200"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                          Повторы
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="50"
+                          value={ex.target_reps}
+                          onChange={(e) =>
+                            updateExerciseField(dayIdx, exIdx, 'target_reps', Number(e.target.value))
+                          }
+                          className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-200"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                          RPE
+                        </label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          min="6.0"
+                          max="10.0"
+                          value={ex.target_rpe}
+                          onChange={(e) =>
+                            updateExerciseField(dayIdx, exIdx, 'target_rpe', Number(e.target.value))
+                          }
+                          className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-indigo-400 font-bold"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => removeExerciseFromDay(dayIdx, exIdx)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition self-end sm:self-center cursor-pointer"
+                      title="Удалить упражнение"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
 
               <button
                 type="button"
-                onClick={() => addExerciseToDay(dayIdx)}
+                onClick={() => openAddExerciseModal(dayIdx)}
                 className="w-full py-2.5 rounded-xl border border-dashed border-slate-800 text-xs font-semibold text-slate-400 hover:text-indigo-400 hover:border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer bg-slate-950/30"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -393,6 +463,24 @@ export const ProgramForm: React.FC = () => {
           </div>
         ))}
       </div>
+
+      {/* Всплывающее окно выбора упражнения с поиском и фильтрами */}
+      <ExercisePickerModal
+        isOpen={pickerState.isOpen}
+        onClose={() => setPickerState((prev) => ({ ...prev, isOpen: false }))}
+        exercises={exercises || []}
+        selectedExerciseId={
+          pickerState.exIndex !== null
+            ? workouts[pickerState.dayIndex]?.exercises[pickerState.exIndex]?.exercise_id
+            : undefined
+        }
+        onSelectExercise={handleSelectExercise}
+        title={
+          pickerState.exIndex !== null
+            ? 'Сменить упражнение'
+            : `Выбор упражнения (День ${pickerState.dayIndex + 1})`
+        }
+      />
     </form>
   );
 };
