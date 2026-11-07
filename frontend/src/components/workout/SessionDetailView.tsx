@@ -242,3 +242,4 @@ export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, o
     </div>
   );
 };
+
