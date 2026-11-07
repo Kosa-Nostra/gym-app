@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Clock, Flame, Weight, AlertTriangle, AlertCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Flame, Weight, AlertTriangle, AlertCircle, Trash2 } from 'lucide-react';
 import { useSessionStore } from '../../stores/sessionStore';
 import type { CompleteSetData, SessionSet } from '../../types';
 import { ExerciseCard } from './ExerciseCard';
@@ -13,6 +13,7 @@ export const WorkoutScreen: React.FC = () => {
     activeSession,
     completeSet,
     finishSession,
+    clearSession,
     lastAutoregResult,
     isLoading,
   } = useSessionStore();
@@ -73,12 +74,22 @@ export const WorkoutScreen: React.FC = () => {
       setIsFinishModalOpen(false);
       navigate('/');
     } catch (err: any) {
-      const msg =
-        err?.response?.data?.detail
-          ? typeof err.response.data.detail === 'string'
-            ? err.response.data.detail
-            : JSON.stringify(err.response.data.detail)
-          : 'Не удалось завершить тренировку. Попробуйте снова.';
+      const status = err?.response?.status;
+      const detail = err?.response?.data?.detail;
+
+      // Сессия не найдена в БД (устарела из localStorage после перезапуска) — очистить store
+      if (status === 404) {
+        clearSession();
+        setIsFinishModalOpen(false);
+        navigate('/');
+        return;
+      }
+
+      const msg = detail
+        ? typeof detail === 'string'
+          ? detail
+          : JSON.stringify(detail)
+        : 'Не удалось завершить тренировку. Попробуйте снова.';
       setFinishError(msg);
     }
   };
@@ -97,15 +108,24 @@ export const WorkoutScreen: React.FC = () => {
             </div>
           </div>
 
-          <Button
-            size="sm"
-            variant="success"
-            onClick={() => setIsFinishModalOpen(true)}
-            className="rounded-xl"
-          >
-            <CheckCircle2 className="w-4 h-4 mr-1.5" />
-            Завершить
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="success"
+              onClick={() => setIsFinishModalOpen(true)}
+              className="rounded-xl"
+            >
+              <CheckCircle2 className="w-4 h-4 mr-1.5" />
+              Завершить
+            </Button>
+            <button
+              title="Сбросить сессию (если что-то пошло не так)"
+              onClick={() => { clearSession(); navigate('/'); }}
+              className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Индикаторы метрик сессии */}

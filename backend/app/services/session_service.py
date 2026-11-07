@@ -374,6 +374,10 @@ async def finish_session(
             detail="Тренировочная сессия не найдена",
         )
 
+    # Idempotent: если уже завершена — просто вернуть без ошибки
+    if session.is_completed:
+        return await get_session(db, session.id, user_id)
+
     session.is_completed = True
     session.end_time = datetime.now(timezone.utc)
     if readiness_score is not None:
