@@ -7,8 +7,15 @@ interface ExerciseListApiResponse {
 }
 
 export const exercisesApi = {
-  getAll: async (params?: { muscle_group?: TargetMuscleGroup; category?: ExerciseCategory }): Promise<Exercise[]> => {
-    const { data } = await client.get<ExerciseListApiResponse | Exercise[]>('/exercises', { params });
+  getAll: async (params?: {
+    muscle_group?: TargetMuscleGroup;
+    category?: ExerciseCategory;
+    skip?: number;
+    limit?: number;
+  }): Promise<Exercise[]> => {
+    const { data } = await client.get<ExerciseListApiResponse | Exercise[]>('/exercises', {
+      params: { limit: 250, ...params },
+    });
     if ('items' in data) {
       return data.items;
     }

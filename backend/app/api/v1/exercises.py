@@ -17,7 +17,7 @@ async def list_exercises(
     muscle_group: str | None = Query(None, description="Фильтр по мышечной группе"),
     category: str | None = Query(None, description="Фильтр по категории"),
     skip: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=100),
+    limit: int = Query(250, ge=1, le=500),
 ) -> ExerciseListResponse:
     """Получить список упражнений с фильтрацией."""
     return await exercise_service.get_exercises(db, muscle_group, category, skip, limit)

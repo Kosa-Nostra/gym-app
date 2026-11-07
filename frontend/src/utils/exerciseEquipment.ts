@@ -38,20 +38,78 @@ export const MUSCLE_LABELS: Record<string, string> = {
 export function getExerciseEquipment(exerciseName: string, description?: string | null): EquipmentType {
   const lower = (exerciseName + ' ' + (description || '')).toLowerCase();
 
-  if (lower.includes('штанги') || lower.includes('штангой') || lower.includes('со штангой')) {
-    return 'barbell';
-  }
-  if (lower.includes('гантел') || lower.includes('гантели') || lower.includes('гантелями') || lower.includes('выпады')) {
-    return 'dumbbell';
-  }
-  if (lower.includes('тренажёр') || lower.includes('тренажер') || lower.includes('гакк') || lower.includes('платформ')) {
-    return 'machine';
-  }
-  if (lower.includes('блок') || lower.includes('кроссовер') || lower.includes('кабель') || lower.includes('тяга блока')) {
+  // 1. Блочные / кабель (проверяем перед остальными, если упоминается блок/кроссовер/канат)
+  if (
+    lower.includes('блок') ||
+    lower.includes('кроссовер') ||
+    lower.includes('кабель') ||
+    lower.includes('канат') ||
+    lower.includes('face pull') ||
+    lower.includes('молитва') ||
+    lower.includes('тяга блока')
+  ) {
     return 'cable';
   }
-  if (lower.includes('подтягивания') || lower.includes('планка') || lower.includes('турник') || lower.includes('брусь') || lower.includes('отжимания')) {
+
+  // 2. Тренажёры (станки, Смит, Хаммер, Гакк, Баттерфляй, Платформа)
+  if (
+    lower.includes('тренажёр') ||
+    lower.includes('тренажер') ||
+    lower.includes('смит') ||
+    lower.includes('хаммер') ||
+    lower.includes('гакк') ||
+    lower.includes('платформ') ||
+    lower.includes('peck-deck') ||
+    lower.includes('баттерфляй') ||
+    lower.includes('скотт')
+  ) {
+    return 'machine';
+  }
+
+  // 3. Собственный вес (турник, брусья, пол, планка, вис, ролик, гиперэкстензия)
+  if (
+    lower.includes('подтягивания') ||
+    lower.includes('планка') ||
+    lower.includes('турник') ||
+    lower.includes('брусь') ||
+    lower.includes('отжимания') ||
+    lower.includes('в висе') ||
+    lower.includes('ролик') ||
+    lower.includes('колесо') ||
+    lower.includes('гиперэкстензия')
+  ) {
     return 'bodyweight';
+  }
+
+  // 4. Гантели
+  if (
+    lower.includes('гантел') ||
+    lower.includes('гантели') ||
+    lower.includes('гантелями') ||
+    lower.includes('молот') ||
+    lower.includes('арнольд') ||
+    lower.includes('кубков') ||
+    lower.includes('goblet') ||
+    lower.includes('твист') ||
+    lower.includes('выпады')
+  ) {
+    return 'dumbbell';
+  }
+
+  // 5. Штанга (по умолчанию или при явном указании грифа/штанги/тяги)
+  if (
+    lower.includes('штанги') ||
+    lower.includes('штангой') ||
+    lower.includes('со штангой') ||
+    lower.includes('т-гриф') ||
+    lower.includes('гриф') ||
+    lower.includes('пендли') ||
+    lower.includes('армейский') ||
+    lower.includes('становая') ||
+    lower.includes('мостик') ||
+    lower.includes('приседания')
+  ) {
+    return 'barbell';
   }
 
   return 'barbell';
