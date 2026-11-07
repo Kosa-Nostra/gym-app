@@ -53,6 +53,21 @@ export const useSessionStore = create<SessionState>()(
         set({ isLoading: true });
         try {
           const session = await sessionsApi.getById(sessionId);
+          // Если сессия уже завершена — она НЕ является активной
+          if (session.is_completed) {
+            const current = get().activeSession;
+            if (current?.id === sessionId) {
+              set({
+                activeSession: null,
+                isLoading: false,
+                restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
+                lastAutoregResult: null,
+              });
+            } else {
+              set({ isLoading: false });
+            }
+            return session;
+          }
           set({ activeSession: session, isLoading: false });
           return session;
         } catch (error) {
@@ -119,11 +134,20 @@ export const useSessionStore = create<SessionState>()(
 
       finishSession: async (finishData?: SessionFinishRequest) => {
         const { activeSession } = get();
-        if (!activeSession) throw new Error('No active session');
+        if (!activeSession) {
+          set({
+            activeSession: null,
+            isLoading: false,
+            restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
+            lastAutoregResult: null,
+          });
+          return null as any;
+        }
 
+        const sessionId = activeSession.id;
         set({ isLoading: true });
         try {
-          const finished = await sessionsApi.finish(activeSession.id, finishData);
+          const finished = await sessionsApi.finish(sessionId, finishData);
           set({
             activeSession: null,
             isLoading: false,
@@ -132,7 +156,13 @@ export const useSessionStore = create<SessionState>()(
           });
           return finished;
         } catch (error) {
-          set({ isLoading: false });
+          // Даже если запрос упал (например, 404 или сессия уже завершена), очищаем сессию
+          set({
+            activeSession: null,
+            isLoading: false,
+            restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
+            lastAutoregResult: null,
+          });
           throw error;
         }
       },

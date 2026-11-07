@@ -26,7 +26,7 @@ export const WorkoutScreen: React.FC = () => {
 
   // Секундомер общей длительности тренировки
   useEffect(() => {
-    if (!activeSession) return;
+    if (!activeSession || activeSession.is_completed) return;
     const startTime = new Date(activeSession.start_time).getTime();
 
     const interval = setInterval(() => {
@@ -37,11 +37,11 @@ export const WorkoutScreen: React.FC = () => {
     return () => clearInterval(interval);
   }, [activeSession]);
 
-  if (!activeSession) {
+  if (!activeSession || activeSession.is_completed) {
     return (
       <div className="text-center py-12 space-y-4">
         <p className="text-slate-400">Нет активной тренировочной сессии</p>
-        <Button onClick={() => navigate('/programs')}>Выбрать программу</Button>
+        <Button onClick={() => navigate('/')}>На главную</Button>
       </div>
     );
   }
@@ -72,16 +72,16 @@ export const WorkoutScreen: React.FC = () => {
         notes: notes || undefined,
       });
       setIsFinishModalOpen(false);
-      navigate('/');
+      navigate('/', { replace: true });
     } catch (err: any) {
       const status = err?.response?.status;
       const detail = err?.response?.data?.detail;
 
-      // Сессия не найдена в БД (устарела из localStorage после перезапуска) — очистить store
-      if (status === 404) {
+      // Если 404 или сессия уже завершена — в любом случае сбрасываем и уходим на главную
+      if (status === 404 || detail === 'Сессия уже завершена') {
         clearSession();
         setIsFinishModalOpen(false);
-        navigate('/');
+        navigate('/', { replace: true });
         return;
       }
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, Dumbbell, Calendar, Flame, Activity, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
@@ -11,10 +11,25 @@ import { Badge } from '../components/ui/Badge';
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const { activeSession, startSession } = useSessionStore();
+  const { activeSession, clearSession, startSession } = useSessionStore();
   const { data: programs } = usePrograms();
-  const { data: history } = useSessionsHistory(0, 3);
+  const { data: history, refetch: refetchHistory } = useSessionsHistory(0, 3);
   const { data: fatigue } = useFatigueStatus();
+
+  // Активная тренировка ТОЛЬКО если она существует и НЕ завершена
+  const isSessionActive = Boolean(activeSession && !activeSession.is_completed);
+
+  // Если в store висит уже завершенная сессия — очистить её
+  useEffect(() => {
+    if (activeSession?.is_completed) {
+      clearSession();
+    }
+  }, [activeSession, clearSession]);
+
+  // При заходе на главную страницу обновляем историю сессий
+  useEffect(() => {
+    refetchHistory();
+  }, [refetchHistory]);
 
   // Активная программа (первая со статусом is_active или первая из списка)
   const activeProgram = programs?.find((p) => p.is_active) || programs?.[0];
@@ -57,7 +72,7 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Карточка активной / продолжения сессии */}
-      {activeSession ? (
+      {isSessionActive && activeSession ? (
         <Card variant="glow" className="p-5 space-y-4 border-indigo-500/40">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
