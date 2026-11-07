@@ -1,5 +1,12 @@
 import client from './client';
-import type { Exercise, ExerciseCategory, TargetMuscleGroup, ExerciseCreate } from '../types';
+import type {
+  Exercise,
+  ExerciseCategory,
+  TargetMuscleGroup,
+  ExerciseCreate,
+  ExerciseStatsItem,
+  ExerciseHistoryResponse,
+} from '../types';
 
 interface ExerciseListApiResponse {
   items: Exercise[];
@@ -19,6 +26,16 @@ export const exercisesApi = {
     if ('items' in data) {
       return data.items;
     }
+    return data;
+  },
+
+  getStats: async (): Promise<Record<string, ExerciseStatsItem>> => {
+    const { data } = await client.get<Record<string, ExerciseStatsItem>>('/exercises/stats');
+    return data;
+  },
+
+  getHistory: async (exerciseId: string): Promise<ExerciseHistoryResponse> => {
+    const { data } = await client.get<ExerciseHistoryResponse>(`/exercises/${exerciseId}/history`);
     return data;
   },
 

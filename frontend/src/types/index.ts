@@ -40,13 +40,76 @@ export type ExerciseCategory = 'squat' | 'bench' | 'deadlift' | 'overhead_press'
 
 export type TargetMuscleGroup =
   | 'chest'
-  | 'back'
-  | 'quads'
-  | 'hamstrings'
-  | 'glutes'
+  | 'front_delts'
+  | 'middle_delts'
+  | 'rear_delts'
   | 'shoulders'
+  | 'biceps'
+  | 'triceps'
+  | 'forearms'
   | 'arms'
-  | 'core';
+  | 'lats'
+  | 'upper_back'
+  | 'lower_back'
+  | 'back'
+  | 'neck'
+  | 'abs'
+  | 'core'
+  | 'glutes'
+  | 'hamstrings'
+  | 'quadriceps'
+  | 'quads'
+  | 'abductors'
+  | 'adductors'
+  | 'calves'
+  | 'olympic'
+  | 'full_body'
+  | 'other'
+  | string;
+
+export interface ExerciseStatsItem {
+  exercise_id: string;
+  sessions_count: number;
+  sets_count: number;
+  max_weight?: number | null;
+  best_e1rm?: number | null;
+  last_performed_at?: string | null;
+}
+
+export interface ExerciseHistorySet {
+  id: string;
+  set_order: number;
+  set_type: string;
+  plan_weight: number;
+  plan_reps: number;
+  plan_rpe: number;
+  fact_weight?: number | null;
+  fact_reps?: number | null;
+  fact_rpe?: number | null;
+  computed_e1rm?: number | null;
+  is_completed: boolean;
+}
+
+export interface ExerciseHistorySession {
+  session_id: string;
+  start_time: string;
+  workout_title?: string | null;
+  sets: ExerciseHistorySet[];
+}
+
+export interface ExerciseHistoryResponse {
+  exercise_id: string;
+  exercise_name: string;
+  primary_muscle: string;
+  category: string;
+  is_compound: boolean;
+  total_sessions: number;
+  total_sets: number;
+  max_weight?: number | null;
+  best_e1rm?: number | null;
+  total_tonnage: number;
+  sessions: ExerciseHistorySession[];
+}
 
 export interface Exercise {
   id: string;

@@ -22,14 +22,32 @@ class ExerciseCategory(str, enum.Enum):
 
 class TargetMuscleGroup(str, enum.Enum):
     """Целевые мышечные группы."""
-    chest = "chest"
-    back = "back"
-    quads = "quads"
-    hamstrings = "hamstrings"
-    glutes = "glutes"
-    shoulders = "shoulders"
-    arms = "arms"
-    core = "core"
+    chest = "chest"                # Грудь
+    front_delts = "front_delts"    # Передняя дельта
+    middle_delts = "middle_delts"  # Средняя дельта
+    rear_delts = "rear_delts"      # Задняя дельта
+    shoulders = "shoulders"        # Плечи (общие)
+    biceps = "biceps"              # Бицепс
+    triceps = "triceps"            # Трицепс
+    forearms = "forearms"          # Предплечья
+    arms = "arms"                  # Руки (общие)
+    lats = "lats"                  # Широчайшие
+    upper_back = "upper_back"      # Верх спины / Трапеции
+    lower_back = "lower_back"      # Поясница / Разгибатели
+    back = "back"                  # Спина (общие)
+    neck = "neck"                  # Шея
+    abs = "abs"                    # Пресс
+    core = "core"                  # Кор
+    glutes = "glutes"              # Ягодицы
+    hamstrings = "hamstrings"      # Бицепс бедра
+    quadriceps = "quadriceps"      # Квадрицепсы
+    quads = "quads"                # Квадрицепсы (алиас)
+    abductors = "abductors"        # Отводящие
+    adductors = "adductors"        # Приводящие
+    calves = "calves"              # Икры
+    olympic = "olympic"            # Тяжелая атлетика
+    full_body = "full_body"        # Всё тело
+    other = "other"                # Другое
 
 
 class Exercise(Base):

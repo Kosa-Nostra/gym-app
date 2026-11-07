@@ -5,7 +5,13 @@ API-роутер упражнений — каталог, создание по�
 from fastapi import APIRouter, Query
 
 from app.api.deps import CurrentUser, DBSession
-from app.schemas.exercise import ExerciseCreate, ExerciseListResponse, ExerciseResponse
+from app.schemas.exercise import (
+    ExerciseCreate,
+    ExerciseHistoryResponse,
+    ExerciseListResponse,
+    ExerciseResponse,
+    ExerciseStatsItem,
+)
 from app.services import exercise_service
 
 router = APIRouter(prefix="/exercises", tags=["Упражнения"])
@@ -21,6 +27,25 @@ async def list_exercises(
 ) -> ExerciseListResponse:
     """Получить список упражнений с фильтрацией."""
     return await exercise_service.get_exercises(db, muscle_group, category, skip, limit)
+
+
+@router.get("/stats", response_model=dict[str, ExerciseStatsItem])
+async def get_exercises_stats(
+    db: DBSession,
+    user: CurrentUser,
+) -> dict[str, ExerciseStatsItem]:
+    """Получить статистику выполнения упражнений текущим пользователем."""
+    return await exercise_service.get_user_exercise_stats(db, user.id)
+
+
+@router.get("/{exercise_id}/history", response_model=ExerciseHistoryResponse)
+async def get_exercise_history(
+    exercise_id: str,
+    db: DBSession,
+    user: CurrentUser,
+) -> ExerciseHistoryResponse:
+    """Получить историю выполнения конкретного упражнения пользователем."""
+    return await exercise_service.get_exercise_history(db, exercise_id, user.id)
 
 
 @router.post("", response_model=ExerciseResponse, status_code=201)
