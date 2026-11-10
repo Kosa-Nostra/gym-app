@@ -1,45 +1,44 @@
 export type EquipmentType = 'all' | 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight';
 
-export const EQUIPMENT_OPTIONS: { id: EquipmentType; label: string; icon: string }[] = [
-  { id: 'all', label: 'Все снаряды', icon: '✨' },
-  { id: 'barbell', label: 'Штанга', icon: '🏋️' },
-  { id: 'dumbbell', label: 'Гантели', icon: '🪙' },
-  { id: 'machine', label: 'Тренажёры', icon: '⚙️' },
-  { id: 'cable', label: 'Блочные (кабель)', icon: '🪢' },
-  { id: 'bodyweight', label: 'Собственный вес', icon: '🧍' },
+export const EQUIPMENT_OPTIONS: { id: EquipmentType; label: string }[] = [
+  { id: 'all', label: 'Все снаряды' },
+  { id: 'barbell', label: 'Штанга' },
+  { id: 'dumbbell', label: 'Гантели' },
+  { id: 'machine', label: 'Тренажёры' },
+  { id: 'cable', label: 'Блочные (кабель)' },
+  { id: 'bodyweight', label: 'Собственный вес' },
 ];
 
 export interface MuscleOptionItem {
   id: string;
   labelEn: string;
   labelRu: string;
-  icon: string;
   matches: string[];
 }
 
 export const MUSCLE_OPTIONS: MuscleOptionItem[] = [
-  { id: 'all', labelEn: 'All', labelRu: 'Все мышцы', icon: '✨', matches: [] },
-  { id: 'chest', labelEn: 'Chest', labelRu: 'Грудные', icon: '🫁', matches: ['chest'] },
-  { id: 'front_delts', labelEn: 'Front delts', labelRu: 'Передняя дельта', icon: '🎯', matches: ['front_delts', 'shoulders'] },
-  { id: 'middle_delts', labelEn: 'Middle delts', labelRu: 'Средняя дельта', icon: '📐', matches: ['middle_delts', 'shoulders'] },
-  { id: 'rear_delts', labelEn: 'Rear delts', labelRu: 'Задняя дельта', icon: '🔙', matches: ['rear_delts', 'shoulders'] },
-  { id: 'biceps', labelEn: 'Biceps', labelRu: 'Бицепс', icon: '💪', matches: ['biceps', 'arms'] },
-  { id: 'triceps', labelEn: 'Triceps', labelRu: 'Трицепс', icon: '🦾', matches: ['triceps', 'arms'] },
-  { id: 'forearms', labelEn: 'Forearms', labelRu: 'Предплечья', icon: '✊', matches: ['forearms', 'arms'] },
-  { id: 'lats', labelEn: 'Lats', labelRu: 'Широчайшие', icon: '🦅', matches: ['lats', 'back'] },
-  { id: 'upper_back', labelEn: 'Upper back', labelRu: 'Верх спины / Трапеции', icon: '🛡️', matches: ['upper_back', 'back'] },
-  { id: 'lower_back', labelEn: 'Lower back', labelRu: 'Поясница / Разгибатели', icon: '🧱', matches: ['lower_back', 'back'] },
-  { id: 'neck', labelEn: 'Neck', labelRu: 'Шея', icon: '🦒', matches: ['neck'] },
-  { id: 'abs', labelEn: 'Abs', labelRu: 'Пресс / Кор', icon: '🍫', matches: ['abs', 'core'] },
-  { id: 'glutes', labelEn: 'Glutes', labelRu: 'Ягодицы', icon: '🍑', matches: ['glutes'] },
-  { id: 'hamstrings', labelEn: 'Hamstrings', labelRu: 'Бицепс бедра', icon: '🦵', matches: ['hamstrings'] },
-  { id: 'quadriceps', labelEn: 'Quadriceps', labelRu: 'Квадрицепсы', icon: '⚡', matches: ['quadriceps', 'quads'] },
-  { id: 'abductors', labelEn: 'Abductors', labelRu: 'Отводящие мышцы', icon: '↔️', matches: ['abductors'] },
-  { id: 'adductors', labelEn: 'Adductors', labelRu: 'Приводящие мышцы', icon: '▶️◀️', matches: ['adductors'] },
-  { id: 'calves', labelEn: 'Calves', labelRu: 'Икры / Голень', icon: '🦶', matches: ['calves'] },
-  { id: 'olympic', labelEn: 'Olympic', labelRu: 'Тяжелая атлетика', icon: '🏋️', matches: ['olympic'] },
-  { id: 'full_body', labelEn: 'Full-body', labelRu: 'Всё тело', icon: '🧍', matches: ['full_body'] },
-  { id: 'other', labelEn: 'Other', labelRu: 'Другое', icon: '⚙️', matches: ['other'] },
+  { id: 'all', labelEn: 'All', labelRu: 'Все мышцы', matches: [] },
+  { id: 'chest', labelEn: 'Chest', labelRu: 'Грудные', matches: ['chest'] },
+  { id: 'front_delts', labelEn: 'Front delts', labelRu: 'Передняя дельта', matches: ['front_delts', 'shoulders'] },
+  { id: 'middle_delts', labelEn: 'Middle delts', labelRu: 'Средняя дельта', matches: ['middle_delts', 'shoulders'] },
+  { id: 'rear_delts', labelEn: 'Rear delts', labelRu: 'Задняя дельта', matches: ['rear_delts', 'shoulders'] },
+  { id: 'biceps', labelEn: 'Biceps', labelRu: 'Бицепс', matches: ['biceps', 'arms'] },
+  { id: 'triceps', labelEn: 'Triceps', labelRu: 'Трицепс', matches: ['triceps', 'arms'] },
+  { id: 'forearms', labelEn: 'Forearms', labelRu: 'Предплечья', matches: ['forearms', 'arms'] },
+  { id: 'lats', labelEn: 'Lats', labelRu: 'Широчайшие', matches: ['lats', 'back'] },
+  { id: 'upper_back', labelEn: 'Upper back', labelRu: 'Верх спины / Трапеции', matches: ['upper_back', 'back'] },
+  { id: 'lower_back', labelEn: 'Lower back', labelRu: 'Поясница / Разгибатели', matches: ['lower_back', 'back'] },
+  { id: 'neck', labelEn: 'Neck', labelRu: 'Шея', matches: ['neck'] },
+  { id: 'abs', labelEn: 'Abs', labelRu: 'Пресс / Кор', matches: ['abs', 'core'] },
+  { id: 'glutes', labelEn: 'Glutes', labelRu: 'Ягодицы', matches: ['glutes'] },
+  { id: 'hamstrings', labelEn: 'Hamstrings', labelRu: 'Бицепс бедра', matches: ['hamstrings'] },
+  { id: 'quadriceps', labelEn: 'Quadriceps', labelRu: 'Квадрицепсы', matches: ['quadriceps', 'quads'] },
+  { id: 'abductors', labelEn: 'Abductors', labelRu: 'Отводящие мышцы', matches: ['abductors'] },
+  { id: 'adductors', labelEn: 'Adductors', labelRu: 'Приводящие мышцы', matches: ['adductors'] },
+  { id: 'calves', labelEn: 'Calves', labelRu: 'Икры / Голень', matches: ['calves'] },
+  { id: 'olympic', labelEn: 'Olympic', labelRu: 'Тяжелая атлетика', matches: ['olympic'] },
+  { id: 'full_body', labelEn: 'Full-body', labelRu: 'Всё тело', matches: ['full_body'] },
+  { id: 'other', labelEn: 'Other', labelRu: 'Другое', matches: ['other'] },
 ];
 
 export const MUSCLE_LABELS: Record<string, string> = {
@@ -163,6 +162,6 @@ export function getExerciseEquipment(exerciseName: string, description?: string 
 
 export function getEquipmentLabel(type: EquipmentType): string {
   const item = EQUIPMENT_OPTIONS.find((opt) => opt.id === type);
-  return item ? `${item.icon} ${item.label}` : 'Оснащение';
+  return item ? item.label : 'Оснащение';
 }
 

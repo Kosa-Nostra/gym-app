@@ -170,8 +170,8 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
 
                 {history.sessions.length === 0 ? (
                   <div className="p-8 rounded-3xl bg-slate-950/40 border border-dashed border-slate-800 text-center space-y-2">
-                    <div className="w-10 h-10 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto text-lg">
-                      📋
+                    <div className="w-10 h-10 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+                      <Dumbbell className="w-5 h-5 text-slate-400" />
                     </div>
                     <p className="text-xs font-bold text-slate-200">
                       Это упражнение ещё не выполнялось

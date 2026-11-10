@@ -177,13 +177,12 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                       key={opt.id}
                       type="button"
                       onClick={() => setSelectedEquipment(opt.id)}
-                      className={`px-2.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer font-medium flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer font-medium ${
                         isActive
                           ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                           : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850'
                       }`}
                     >
-                      <span>{opt.icon}</span>
                       <span>{opt.label}</span>
                     </button>
                   );
@@ -230,20 +229,17 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                           setSelectedMuscle(opt.id);
                           setIsMuscleGridExpanded(false);
                         }}
-                        className={`p-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-2 text-xs border ${
+                        className={`p-2.5 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-center text-xs border ${
                           isActive
                             ? 'bg-indigo-600 border-indigo-500 text-white shadow-sm'
                             : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-850'
                         }`}
                       >
-                        <span className="text-base shrink-0">{opt.icon}</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold truncate text-[11px] leading-tight">
-                            {opt.labelEn}
-                          </div>
-                          <div className={`text-[10px] truncate ${isActive ? 'text-indigo-200' : 'text-slate-500'}`}>
-                            {opt.labelRu}
-                          </div>
+                        <div className="font-bold truncate text-[11px] leading-tight">
+                          {opt.labelEn}
+                        </div>
+                        <div className={`text-[10px] truncate mt-0.5 ${isActive ? 'text-indigo-200' : 'text-slate-500'}`}>
+                          {opt.labelRu}
                         </div>
                       </button>
                     );
@@ -258,14 +254,13 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                         key={opt.id}
                         type="button"
                         onClick={() => setSelectedMuscle(opt.id)}
-                        className={`px-2.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer font-medium flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer font-medium flex items-center gap-1.5 ${
                           isActive
                             ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                             : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850'
                         }`}
                         title={`${opt.labelEn} (${opt.labelRu})`}
                       >
-                        <span>{opt.icon}</span>
                         <span>{opt.labelEn}</span>
                         <span className="text-[10px] opacity-70">({opt.labelRu})</span>
                       </button>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Clock, Flame, Weight, AlertTriangle, AlertCircle, Trash2 } from 'lucide-react';
+import { CheckCircle2, Clock, Flame, Weight, AlertTriangle, AlertCircle, Trash2, Dumbbell } from 'lucide-react';
 import { useSessionStore } from '../../stores/sessionStore';
 import type { CompleteSetData, SessionSet } from '../../types';
 import { ExerciseCard } from './ExerciseCard';
@@ -183,8 +183,8 @@ export const WorkoutScreen: React.FC = () => {
       <div className="space-y-4">
         {Object.keys(groupedSets).length === 0 ? (
           <div className="p-8 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto text-xl">
-              🏋️
+            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
+              <Dumbbell className="w-6 h-6 text-indigo-400" />
             </div>
             <div>
               <h3 className="text-base font-bold text-white">В тренировке пока нет упражнений</h3>
