@@ -2,8 +2,10 @@
 Сервис аутентификации — регистрация, вход, обновление токенов и профиль.
 """
 
+import secrets
 from fastapi import HTTPException, status
-from jose import JWTError
+import httpx
+from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,6 +19,7 @@ from app.core.security import (
 from app.models.user import User, UserRole
 from app.schemas.auth import (
     LoginRequest,
+    OAuthLoginRequest,
     RegisterRequest,
     TokenResponse,
     UpdateUserSettingsRequest,
@@ -143,3 +146,121 @@ async def update_settings(
     await db.commit()
     await db.refresh(user)
     return UserResponse.model_validate(user)
+
+
+async def oauth_login_or_register(
+    db: AsyncSession,
+    data: OAuthLoginRequest,
+) -> TokenResponse:
+    """Вход или регистрация пользователя через OAuth (Google / Apple)."""
+    provider = data.provider.strip().lower()
+    if provider not in ("google", "apple"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Неподдерживаемый OAuth провайдер: {data.provider}",
+        )
+
+    email = data.email
+    full_name = data.full_name
+    oauth_id = data.oauth_id
+    avatar_url = data.avatar_url
+
+    # Если передан id_token, пробуем извлечь / верифицировать данные
+    if data.id_token:
+        if provider == "google":
+            try:
+                async with httpx.AsyncClient(timeout=5.0) as client:
+                    resp = await client.get(
+                        f"https://oauth2.googleapis.com/tokeninfo?id_token={data.id_token}"
+                    )
+                    if resp.status_code == 200:
+                        info = resp.json()
+                        email = info.get("email") or email
+                        full_name = info.get("name") or full_name
+                        oauth_id = info.get("sub") or oauth_id
+                        avatar_url = info.get("picture") or avatar_url
+                    else:
+                        claims = jwt.get_unverified_claims(data.id_token)
+                        email = claims.get("email") or email
+                        full_name = claims.get("name") or full_name
+                        oauth_id = claims.get("sub") or oauth_id
+                        avatar_url = claims.get("picture") or avatar_url
+            except Exception:
+                try:
+                    claims = jwt.get_unverified_claims(data.id_token)
+                    email = claims.get("email") or email
+                    full_name = claims.get("name") or full_name
+                    oauth_id = claims.get("sub") or oauth_id
+                    avatar_url = claims.get("picture") or avatar_url
+                except Exception:
+                    pass
+
+        elif provider == "apple":
+            try:
+                claims = jwt.get_unverified_claims(data.id_token)
+                email = claims.get("email") or email
+                oauth_id = claims.get("sub") or oauth_id
+            except Exception:
+                pass
+
+    if not email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Не удалось определить email пользователя от OAuth-провайдера",
+        )
+
+    email = str(email).strip().lower()
+    if not oauth_id:
+        oauth_id = f"{provider}_{email}"
+
+    if not full_name:
+        full_name = email.split("@")[0].replace(".", " ").capitalize()
+
+    # 1. Поиск по (oauth_provider, oauth_id)
+    stmt = select(User).where(
+        User.oauth_provider == provider,
+        User.oauth_id == oauth_id,
+    )
+    result = await db.execute(stmt)
+    user = result.scalar_one_or_none()
+
+    # 2. Поиск по email, если не найден по oauth_id
+    if not user:
+        stmt = select(User).where(User.email == email)
+        result = await db.execute(stmt)
+        user = result.scalar_one_or_none()
+        if user:
+            # Привязываем OAuth к существующему аккаунту
+            user.oauth_provider = provider
+            user.oauth_id = oauth_id
+            if avatar_url and not user.avatar_url:
+                user.avatar_url = avatar_url
+            await db.commit()
+            await db.refresh(user)
+
+    # 3. Если пользователя нет — создаем нового
+    if not user:
+        random_pwd = secrets.token_urlsafe(32)
+        user = User(
+            email=email,
+            hashed_password=hash_password(random_pwd),
+            full_name=full_name,
+            role=UserRole.athlete,
+            is_active=True,
+            oauth_provider=provider,
+            oauth_id=oauth_id,
+            avatar_url=avatar_url,
+            sensitivity_k=0.030,
+            weight_step=2.50,
+        )
+        db.add(user)
+        await db.commit()
+        await db.refresh(user)
+
+    access_token = create_access_token(user.id, {"role": user.role.value})
+    refresh_token = create_refresh_token(user.id)
+
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+    )

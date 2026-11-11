@@ -5,6 +5,7 @@ import { LogIn, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
+import { OAuthButtons } from './OAuthButtons';
 
 export const LoginForm: React.FC = () => {
   const { t } = useTranslation();
@@ -76,6 +77,8 @@ export const LoginForm: React.FC = () => {
         <LogIn className="w-4 h-4 mr-2" />
         {t('auth.login', 'Войти')}
       </Button>
+
+      <OAuthButtons label="или войти через" />
 
       <p className="text-center text-xs text-slate-400 mt-4">
         {t('auth.noAccount', 'Нет аккаунта?')}{' '}

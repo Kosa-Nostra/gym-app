@@ -1,9 +1,14 @@
 import client from './client';
-import type { TokenResponse, RegisterRequest, User, UpdateUserSettingsRequest, LoginRequest } from '../types';
+import type { TokenResponse, RegisterRequest, User, UpdateUserSettingsRequest, LoginRequest, OAuthLoginRequest } from '../types';
 
 export const authApi = {
   login: async (credentials: LoginRequest): Promise<TokenResponse> => {
     const { data } = await client.post<TokenResponse>('/auth/login', credentials);
+    return data;
+  },
+
+  oauthLogin: async (oauthData: OAuthLoginRequest): Promise<TokenResponse> => {
+    const { data } = await client.post<TokenResponse>('/auth/oauth', oauthData);
     return data;
   },
 

@@ -58,6 +58,11 @@ export const ProfilePage: React.FC = () => {
           <div>
             <h3 className="text-base font-bold text-white">{user?.full_name}</h3>
             <p className="text-xs text-slate-400">{user?.email}</p>
+            {user?.oauth_provider && (
+              <span className="inline-flex items-center gap-1 mt-1 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-indigo-300 border border-indigo-500/30">
+                Авторизован через {user.oauth_provider}
+              </span>
+            )}
           </div>
         </div>
 

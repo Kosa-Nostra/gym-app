@@ -7,6 +7,17 @@ export interface User {
   role: 'athlete' | 'coach' | 'admin';
   sensitivity_k: number;
   weight_step: number;
+  oauth_provider?: string;
+  avatar_url?: string;
+}
+
+export interface OAuthLoginRequest {
+  provider: 'google' | 'apple';
+  id_token?: string;
+  email?: string;
+  full_name?: string;
+  oauth_id?: string;
+  avatar_url?: string;
 }
 
 export interface LoginRequest {

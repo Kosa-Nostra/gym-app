@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { User, RegisterRequest, UpdateUserSettingsRequest } from '../types';
+import type { User, RegisterRequest, UpdateUserSettingsRequest, OAuthLoginRequest } from '../types';
 import { authApi } from '../api/auth';
 
 interface AuthState {
@@ -10,6 +10,7 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  oauthLogin: (data: OAuthLoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => void;
   refreshToken: () => Promise<void>;
@@ -31,6 +32,23 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const tokens = await authApi.login({ email, password });
+          set({
+            accessToken: tokens.access_token,
+            refreshTokenValue: tokens.refresh_token,
+            isAuthenticated: true,
+          });
+          const user = await authApi.me();
+          set({ user, isLoading: false });
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      oauthLogin: async (data: OAuthLoginRequest) => {
+        set({ isLoading: true });
+        try {
+          const tokens = await authApi.oauthLogin(data);
           set({
             accessToken: tokens.access_token,
             refreshTokenValue: tokens.refresh_token,

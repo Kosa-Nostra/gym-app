@@ -7,6 +7,7 @@ from fastapi import APIRouter, Cookie, Response, status
 from app.api.deps import CurrentUser, DBSession
 from app.schemas.auth import (
     LoginRequest,
+    OAuthLoginRequest,
     RefreshRequest,
     RegisterRequest,
     TokenResponse,
@@ -32,6 +33,25 @@ async def login(
 ) -> TokenResponse:
     """Вход по email и паролю — установка HttpOnly cookie для refresh-токена."""
     tokens = await auth_service.login_user(db, data)
+    response.set_cookie(
+        key="refresh_token",
+        value=tokens.refresh_token,
+        httponly=True,
+        samesite="lax",
+        secure=False,  # True в продакшене при HTTPS
+        max_age=30 * 24 * 60 * 60,
+    )
+    return tokens
+
+
+@router.post("/oauth", response_model=TokenResponse)
+async def oauth_login(
+    data: OAuthLoginRequest,
+    response: Response,
+    db: DBSession,
+) -> TokenResponse:
+    """Вход или регистрация через Google / Apple OAuth."""
+    tokens = await auth_service.oauth_login_or_register(db, data)
     response.set_cookie(
         key="refresh_token",
         value=tokens.refresh_token,
