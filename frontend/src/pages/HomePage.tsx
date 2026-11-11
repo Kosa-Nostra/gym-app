@@ -7,7 +7,7 @@ import { usePrograms, useSessionsHistory, useFatigueStatus } from '../hooks/useQ
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { AllSessionsModal } from '../components/workout/AllSessionsModal';
+import { WorkoutHistoryModal } from '../components/workout/WorkoutHistoryModal';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export const HomePage: React.FC = () => {
   const { data: programs } = usePrograms();
   const { data: history, refetch: refetchHistory } = useSessionsHistory(0, 100);
   const { data: fatigue } = useFatigueStatus();
-  const [isAllSessionsOpen, setIsAllSessionsOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const totalSessions = (history as any)?.total ?? history?.length ?? 0;
   const recentSessions = (history || []).slice(0, 3);
@@ -46,8 +46,8 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Приветствие */}
-      <div className="flex items-center justify-between">
+      {/* Приветствие и верхняя панель действий */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-black text-white tracking-tight">
             Привет, {user?.full_name?.split(' ')[0] || 'Атлет'}! 👋
@@ -57,11 +57,29 @@ export const HomePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="text-right">
-          <Badge variant="primary" size="sm">
-            Прогрессия: {user?.sensitivity_k ?? 0.03}
-          </Badge>
-          <div className="text-[10px] text-slate-500 mt-1">Шаг: {user?.weight_step ?? 2.5} кг</div>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {/* Кнопка "История" */}
+          <button
+            type="button"
+            onClick={() => setIsHistoryOpen(true)}
+            className="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/60 text-xs font-bold text-slate-100 flex items-center gap-2 transition shadow-lg group cursor-pointer active:scale-95"
+            title="Открыть календарь и историю тренировок"
+          >
+            <Calendar className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+            <span>История</span>
+            {totalSessions > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400 text-slate-950 font-black">
+                {totalSessions}
+              </span>
+            )}
+          </button>
+
+          <div className="text-right hidden sm:block">
+            <Badge variant="primary" size="sm">
+              Прогрессия: {user?.sensitivity_k ?? 0.03}
+            </Badge>
+            <div className="text-[10px] text-slate-500 mt-1">Шаг: {user?.weight_step ?? 2.5} кг</div>
+          </div>
         </div>
       </div>
 
@@ -207,9 +225,9 @@ export const HomePage: React.FC = () => {
           <h3 className="text-sm font-bold text-white">Недавние тренировки</h3>
           <button
             type="button"
-            onClick={() => setIsAllSessionsOpen(true)}
-            className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-1 rounded-xl flex items-center gap-1 transition cursor-pointer"
-            title="Открыть список всех прошедших тренировок"
+            onClick={() => setIsHistoryOpen(true)}
+            className="text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded-xl flex items-center gap-1 transition cursor-pointer"
+            title="Открыть календарь и список всех тренировок"
           >
             <span>Всего: {totalSessions}</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -222,15 +240,15 @@ export const HomePage: React.FC = () => {
               <div
                 key={sess.id}
                 onClick={() => navigate(`/workout/${sess.id}`)}
-                className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-850 cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between text-xs group"
+                className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-400/40 hover:bg-slate-850 cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between text-xs group"
                 title="Нажмите, чтобы просмотреть подробности тренировки"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-slate-800 group-hover:bg-indigo-600/20 group-hover:text-indigo-400 text-slate-300 flex items-center justify-center font-bold transition-colors">
+                  <div className="w-8 h-8 rounded-xl bg-slate-800 group-hover:bg-amber-500/20 group-hover:text-amber-400 text-slate-300 flex items-center justify-center font-bold transition-colors">
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="font-bold text-white group-hover:text-indigo-300 transition-colors">
+                    <div className="font-bold text-white group-hover:text-amber-300 transition-colors">
                       {new Date(sess.start_time).toLocaleDateString('ru-RU', {
                         weekday: 'short',
                         month: 'short',
@@ -250,7 +268,7 @@ export const HomePage: React.FC = () => {
                   <Badge variant={sess.is_completed ? 'success' : 'slate'} size="sm">
                     {sess.is_completed ? 'Завершена' : 'В процессе'}
                   </Badge>
-                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </div>
             ))}
@@ -258,11 +276,11 @@ export const HomePage: React.FC = () => {
             {totalSessions > 3 && (
               <button
                 type="button"
-                onClick={() => setIsAllSessionsOpen(true)}
+                onClick={() => setIsHistoryOpen(true)}
                 className="w-full mt-1 py-2.5 px-3 rounded-2xl bg-slate-900/60 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 text-xs text-slate-300 hover:text-white font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <span>Показать все тренировки ({totalSessions})</span>
-                <ChevronRight className="w-3.5 h-3.5 text-indigo-400" />
+                <ChevronRight className="w-3.5 h-3.5 text-amber-400" />
               </button>
             )}
           </div>
@@ -271,11 +289,10 @@ export const HomePage: React.FC = () => {
         )}
       </div>
 
-      <AllSessionsModal
-        isOpen={isAllSessionsOpen}
-        onClose={() => setIsAllSessionsOpen(false)}
+      <WorkoutHistoryModal
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
         sessions={history || []}
-        totalCount={totalSessions}
       />
     </div>
   );
