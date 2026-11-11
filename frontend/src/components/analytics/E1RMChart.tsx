@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { Dumbbell, ChevronDown } from 'lucide-react';
-import { useE1RMTrend, useExercises } from '../../hooks/useQueries';
+import { useE1RMTrend, useExercises, useSessionsHistory } from '../../hooks/useQueries';
 import { ExercisePickerModal } from '../workout/ExercisePickerModal';
 import {
   getExerciseEquipment,
@@ -19,13 +19,34 @@ import {
 
 export const E1RMChart: React.FC = () => {
   const { data: exercises } = useExercises();
+  const { data: history } = useSessionsHistory(0, 20);
   const [selectedExerciseId, setSelectedExerciseId] = useState<string>('');
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [period, setPeriod] = useState<string>('90d');
 
-  // Устанавливаем первое упражнение по умолчанию
-  const currentExId = selectedExerciseId || exercises?.[0]?.id;
+  // Находим последнее выполненное упражнение из истории тренировок
+  const lastPerformedExerciseId = React.useMemo(() => {
+    if (!history || !Array.isArray(history)) return null;
+    for (const session of history) {
+      if (!session.sets || session.sets.length === 0) continue;
+      // Ищем завершённые подходы в обратном хронологическом порядке
+      const completedSets = [...session.sets].reverse().filter((s) => s.is_completed);
+      if (completedSets.length > 0 && completedSets[0].exercise_id) {
+        return completedSets[0].exercise_id;
+      }
+      // Если явных completed нет, берем последний сет сессии
+      const lastSet = session.sets[session.sets.length - 1];
+      if (lastSet?.exercise_id) {
+        return lastSet.exercise_id;
+      }
+    }
+    return null;
+  }, [history]);
+
+  // Приоритет: выбор пользователя -> последнее выполненное упражнение -> первое в каталоге
+  const currentExId = selectedExerciseId || lastPerformedExerciseId || exercises?.[0]?.id;
   const currentExercise = exercises?.find((e) => e.id === currentExId) || exercises?.[0];
+  const isDefaultLast = !selectedExerciseId && Boolean(lastPerformedExerciseId);
 
   const { data: trendData, isLoading } = useE1RMTrend(currentExId, period);
 
@@ -57,8 +78,13 @@ export const E1RMChart: React.FC = () => {
           >
             <Dumbbell className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
             <div className="truncate text-left flex-1 min-w-0">
-              <div className="font-semibold text-white group-hover:text-indigo-300 truncate">
-                {currentExercise?.name || 'Выбрать упражнение'}
+              <div className="font-semibold text-white group-hover:text-indigo-300 truncate flex items-center gap-1.5">
+                <span className="truncate">{currentExercise?.name || 'Выбрать упражнение'}</span>
+                {isDefaultLast && (
+                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-normal shrink-0">
+                    последнее
+                  </span>
+                )}
               </div>
               {currentExercise && (
                 <div className="text-[10px] text-slate-400 truncate flex items-center gap-1">

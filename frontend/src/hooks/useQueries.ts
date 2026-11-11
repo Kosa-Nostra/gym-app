@@ -60,7 +60,7 @@ export function useDeleteProgram() {
   });
 }
 
-export function useSessionsHistory(skip = 0, limit = 20) {
+export function useSessionsHistory(skip = 0, limit = 100) {
   return useQuery({
     queryKey: ['sessions', skip, limit],
     queryFn: () => sessionsApi.getAll(skip, limit),

@@ -33,7 +33,7 @@ async def list_sessions(
     db: DBSession,
     user: CurrentUser,
     skip: int = Query(0, ge=0),
-    limit: int = Query(20, ge=1, le=100),
+    limit: int = Query(100, ge=1, le=1000),
 ) -> SessionListResponse:
     """Получить историю сессий пользователя."""
     return await session_service.list_sessions(db, user.id, skip, limit)

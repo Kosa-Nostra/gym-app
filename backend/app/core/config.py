@@ -10,7 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Настройки приложения GYM_APP."""
+    """Настройки приложения PeakLift."""
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -14,7 +14,7 @@ export const LoginPage: React.FC = () => {
         <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white mx-auto shadow-xl shadow-indigo-600/30">
           <Dumbbell className="w-6 h-6" />
         </div>
-        <h2 className="text-2xl font-black text-white tracking-tight uppercase">GYM_APP</h2>
+        <h2 className="text-2xl font-black text-white tracking-tight uppercase">PeakLift</h2>
         <p className="text-xs text-slate-400">
           Система персонального планирования и авторегуляции нагрузок
         </p>

@@ -24,14 +24,16 @@ export const sessionsApi = {
     return data;
   },
 
-  getAll: async (skip = 0, limit = 20): Promise<WorkoutSession[]> => {
+  getAll: async (skip = 0, limit = 100): Promise<WorkoutSession[] & { total?: number }> => {
     const { data } = await client.get<SessionListApiResponse | WorkoutSession[]>('/sessions', {
       params: { skip, limit },
     });
     if ('items' in data) {
-      return data.items;
+      const arr = [...data.items] as WorkoutSession[] & { total?: number };
+      arr.total = data.total;
+      return arr;
     }
-    return data;
+    return data as any;
   },
 
   completeSet: async (

@@ -14,7 +14,7 @@ export const Header: React.FC = () => {
             <Dumbbell className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="text-sm font-black tracking-tight text-white uppercase">GYM_APP</h1>
+            <h1 className="text-sm font-black tracking-tight text-white uppercase">PeakLift</h1>
             <p className="text-[10px] text-slate-400 font-medium">Autoregulation Engine</p>
           </div>
         </div>

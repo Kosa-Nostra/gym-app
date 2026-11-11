@@ -27,8 +27,8 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     """Фабрика FastAPI-приложения."""
     application = FastAPI(
-        title="GYM_APP — Планирование тренировок",
-        description="Бэкенд для планирования силовых тренировок с авторегуляцией нагрузки",
+        title="PeakLift — Планирование тренировок",
+        description="Бэкенд PeakLift для планирования силовых тренировок с авторегуляцией нагрузки",
         version="1.0.0",
         lifespan=lifespan,
     )

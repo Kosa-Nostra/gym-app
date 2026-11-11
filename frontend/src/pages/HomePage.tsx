@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, Dumbbell, Calendar, Flame, Activity, ShieldCheck, AlertTriangle, ChevronRight } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
@@ -7,14 +7,19 @@ import { usePrograms, useSessionsHistory, useFatigueStatus } from '../hooks/useQ
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
+import { AllSessionsModal } from '../components/workout/AllSessionsModal';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { activeSession, clearSession, startSession } = useSessionStore();
   const { data: programs } = usePrograms();
-  const { data: history, refetch: refetchHistory } = useSessionsHistory(0, 3);
+  const { data: history, refetch: refetchHistory } = useSessionsHistory(0, 100);
   const { data: fatigue } = useFatigueStatus();
+  const [isAllSessionsOpen, setIsAllSessionsOpen] = useState(false);
+
+  const totalSessions = (history as any)?.total ?? history?.length ?? 0;
+  const recentSessions = (history || []).slice(0, 3);
 
   // Активная тренировка ТОЛЬКО если она существует и НЕ завершена
   const isSessionActive = Boolean(activeSession && !activeSession.is_completed);
@@ -200,12 +205,20 @@ export const HomePage: React.FC = () => {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white">Недавние тренировки</h3>
-          <span className="text-[11px] text-indigo-400 font-medium">Всего: {history?.length || 0}</span>
+          <button
+            type="button"
+            onClick={() => setIsAllSessionsOpen(true)}
+            className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-1 rounded-xl flex items-center gap-1 transition cursor-pointer"
+            title="Открыть список всех прошедших тренировок"
+          >
+            <span>Всего: {totalSessions}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {history && history.length > 0 ? (
+        {recentSessions.length > 0 ? (
           <div className="space-y-2">
-            {history.map((sess) => (
+            {recentSessions.map((sess) => (
               <div
                 key={sess.id}
                 onClick={() => navigate(`/workout/${sess.id}`)}
@@ -241,11 +254,29 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
             ))}
+
+            {totalSessions > 3 && (
+              <button
+                type="button"
+                onClick={() => setIsAllSessionsOpen(true)}
+                className="w-full mt-1 py-2.5 px-3 rounded-2xl bg-slate-900/60 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 text-xs text-slate-300 hover:text-white font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <span>Показать все тренировки ({totalSessions})</span>
+                <ChevronRight className="w-3.5 h-3.5 text-indigo-400" />
+              </button>
+            )}
           </div>
         ) : (
           <p className="text-xs text-slate-500 text-center py-4">Пока нет завершённых тренировок</p>
         )}
       </div>
+
+      <AllSessionsModal
+        isOpen={isAllSessionsOpen}
+        onClose={() => setIsAllSessionsOpen(false)}
+        sessions={history || []}
+        totalCount={totalSessions}
+      />
     </div>
   );
 };
