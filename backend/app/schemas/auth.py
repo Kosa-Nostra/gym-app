@@ -34,14 +34,15 @@ class UpdateUserSettingsRequest(BaseModel):
     weight_step: float | None = Field(default=None, ge=0.5, le=10.0)
 
 
+class GoogleLoginRequest(BaseModel):
+    """Схема авторизации через официальный Google ID Token."""
+    id_token: str = Field(..., min_length=10, description="JWT ID Token от Google Identity Services")
+
+
 class OAuthLoginRequest(BaseModel):
-    """Схема авторизации через OAuth (Google или Apple)."""
-    provider: str = Field(..., description="'google' или 'apple'")
-    id_token: str | None = Field(default=None, description="ID Token от OAuth провайдера")
-    email: EmailStr | None = Field(default=None, description="Email пользователя")
-    full_name: str | None = Field(default=None, description="Полное имя пользователя")
-    oauth_id: str | None = Field(default=None, description="Уникальный идентификатор от OAuth")
-    avatar_url: str | None = Field(default=None, description="Аватар профиля")
+    """Схема авторизации через OAuth."""
+    provider: str = Field(default="google")
+    id_token: str = Field(..., min_length=10, description="ID Token от Google")
 
 
 # ─── Ответы ───

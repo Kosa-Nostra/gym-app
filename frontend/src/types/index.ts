@@ -11,13 +11,13 @@ export interface User {
   avatar_url?: string;
 }
 
+export interface GoogleLoginRequest {
+  id_token: string;
+}
+
 export interface OAuthLoginRequest {
-  provider: 'google' | 'apple';
-  id_token?: string;
-  email?: string;
-  full_name?: string;
-  oauth_id?: string;
-  avatar_url?: string;
+  provider: 'google';
+  id_token: string;
 }
 
 export interface LoginRequest {

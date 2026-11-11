@@ -5,7 +5,7 @@ import { UserPlus, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
-import { OAuthButtons } from './OAuthButtons';
+import { GoogleLoginButton } from './GoogleLoginButton';
 
 export const RegisterForm: React.FC = () => {
   const { t } = useTranslation();
@@ -130,7 +130,7 @@ export const RegisterForm: React.FC = () => {
         {t('auth.register', 'Зарегистрироваться')}
       </Button>
 
-      <OAuthButtons label="или зарегистрироваться через" />
+      <GoogleLoginButton label="или продолжить с Google" />
 
       <p className="text-center text-xs text-slate-400 mt-4">
         {t('auth.hasAccount', 'Уже есть аккаунт?')}{' '}

@@ -7,6 +7,11 @@ export const authApi = {
     return data;
   },
 
+  googleLogin: async (idToken: string): Promise<TokenResponse> => {
+    const { data } = await client.post<TokenResponse>('/auth/google', { id_token: idToken });
+    return data;
+  },
+
   oauthLogin: async (oauthData: OAuthLoginRequest): Promise<TokenResponse> => {
     const { data } = await client.post<TokenResponse>('/auth/oauth', oauthData);
     return data;

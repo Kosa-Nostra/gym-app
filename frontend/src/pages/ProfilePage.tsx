@@ -52,15 +52,24 @@ export const ProfilePage: React.FC = () => {
       {/* Инфо карточка */}
       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-lg border border-indigo-500/30">
-            {user?.full_name?.charAt(0) || <User className="w-6 h-6" />}
+          <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-lg border border-indigo-500/30 overflow-hidden">
+            {user?.avatar_url ? (
+              <img
+                src={user.avatar_url}
+                alt={user.full_name}
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              user?.full_name?.charAt(0) || <User className="w-6 h-6" />
+            )}
           </div>
           <div>
             <h3 className="text-base font-bold text-white">{user?.full_name}</h3>
             <p className="text-xs text-slate-400">{user?.email}</p>
             {user?.oauth_provider && (
               <span className="inline-flex items-center gap-1 mt-1 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-indigo-300 border border-indigo-500/30">
-                Авторизован через {user.oauth_provider}
+                Google Аккаунт
               </span>
             )}
           </div>

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Cookie, Response, status
 
 from app.api.deps import CurrentUser, DBSession
 from app.schemas.auth import (
+    GoogleLoginRequest,
     LoginRequest,
     OAuthLoginRequest,
     RefreshRequest,
@@ -44,14 +45,15 @@ async def login(
     return tokens
 
 
+@router.post("/google", response_model=TokenResponse)
 @router.post("/oauth", response_model=TokenResponse)
-async def oauth_login(
-    data: OAuthLoginRequest,
+async def google_oauth_login(
+    data: GoogleLoginRequest | OAuthLoginRequest,
     response: Response,
     db: DBSession,
 ) -> TokenResponse:
-    """Вход или регистрация через Google / Apple OAuth."""
-    tokens = await auth_service.oauth_login_or_register(db, data)
+    """Официальный вход или регистрация через Google OAuth (id_token)."""
+    tokens = await auth_service.verify_google_and_login(db, data.id_token)
     response.set_cookie(
         key="refresh_token",
         value=tokens.refresh_token,

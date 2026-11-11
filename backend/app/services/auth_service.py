@@ -9,6 +9,7 @@ from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -18,6 +19,7 @@ from app.core.security import (
 )
 from app.models.user import User, UserRole
 from app.schemas.auth import (
+    GoogleLoginRequest,
     LoginRequest,
     OAuthLoginRequest,
     RegisterRequest,
@@ -148,97 +150,95 @@ async def update_settings(
     return UserResponse.model_validate(user)
 
 
-async def oauth_login_or_register(
+async def verify_google_and_login(
     db: AsyncSession,
-    data: OAuthLoginRequest,
+    id_token: str,
 ) -> TokenResponse:
-    """Вход или регистрация пользователя через OAuth (Google / Apple)."""
-    provider = data.provider.strip().lower()
-    if provider not in ("google", "apple"):
+    """
+    Реальная авторизация через официальный Google ID Token.
+    Проверяет токен напрямую через Google OAuth tokeninfo API.
+    """
+    if not id_token or len(id_token.strip()) < 10:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Неподдерживаемый OAuth провайдер: {data.provider}",
+            detail="Не передан токен авторизации Google (id_token)",
         )
 
-    email = data.email
-    full_name = data.full_name
-    oauth_id = data.oauth_id
-    avatar_url = data.avatar_url
+    clean_token = id_token.strip()
 
-    # Если передан id_token, пробуем извлечь / верифицировать данные
-    if data.id_token:
-        if provider == "google":
-            try:
-                async with httpx.AsyncClient(timeout=5.0) as client:
-                    resp = await client.get(
-                        f"https://oauth2.googleapis.com/tokeninfo?id_token={data.id_token}"
-                    )
-                    if resp.status_code == 200:
-                        info = resp.json()
-                        email = info.get("email") or email
-                        full_name = info.get("name") or full_name
-                        oauth_id = info.get("sub") or oauth_id
-                        avatar_url = info.get("picture") or avatar_url
-                    else:
-                        claims = jwt.get_unverified_claims(data.id_token)
-                        email = claims.get("email") or email
-                        full_name = claims.get("name") or full_name
-                        oauth_id = claims.get("sub") or oauth_id
-                        avatar_url = claims.get("picture") or avatar_url
-            except Exception:
-                try:
-                    claims = jwt.get_unverified_claims(data.id_token)
-                    email = claims.get("email") or email
-                    full_name = claims.get("name") or full_name
-                    oauth_id = claims.get("sub") or oauth_id
-                    avatar_url = claims.get("picture") or avatar_url
-                except Exception:
-                    pass
+    # Верифицируем токен через Google API
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(
+                "https://oauth2.googleapis.com/tokeninfo",
+                params={"id_token": clean_token},
+            )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Не удалось связаться с серверами Google: {str(e)}",
+        )
 
-        elif provider == "apple":
-            try:
-                claims = jwt.get_unverified_claims(data.id_token)
-                email = claims.get("email") or email
-                oauth_id = claims.get("sub") or oauth_id
-            except Exception:
-                pass
+    if resp.status_code != 200:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Токен Google не прошёл проверку подлинности",
+        )
 
-    if not email:
+    info = resp.json()
+
+    # Проверяем, что email верифицирован Google
+    email_verified = info.get("email_verified")
+    if email_verified not in (True, "true", "True"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Не удалось определить email пользователя от OAuth-провайдера",
+            detail="Email аккаунта Google не верифицирован",
+        )
+
+    # Проверяем Client ID (audience)
+    aud = info.get("aud")
+    if settings.GOOGLE_CLIENT_ID and aud != settings.GOOGLE_CLIENT_ID:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Токен Google выдан для другого Client ID",
+        )
+
+    google_sub = info.get("sub")
+    email = info.get("email")
+    if not email or not google_sub:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Google не предоставил email или идентификатор пользователя",
         )
 
     email = str(email).strip().lower()
-    if not oauth_id:
-        oauth_id = f"{provider}_{email}"
+    full_name = info.get("name") or email.split("@")[0].capitalize()
+    avatar_url = info.get("picture")
 
-    if not full_name:
-        full_name = email.split("@")[0].replace(".", " ").capitalize()
-
-    # 1. Поиск по (oauth_provider, oauth_id)
+    # 1. Поиск существующего пользователя по google oauth_id
     stmt = select(User).where(
-        User.oauth_provider == provider,
-        User.oauth_id == oauth_id,
+        User.oauth_provider == "google",
+        User.oauth_id == google_sub,
     )
     result = await db.execute(stmt)
     user = result.scalar_one_or_none()
 
-    # 2. Поиск по email, если не найден по oauth_id
+    # 2. Если не найден по oauth_id, ищем по email (привязка аккаунта)
     if not user:
         stmt = select(User).where(User.email == email)
         result = await db.execute(stmt)
         user = result.scalar_one_or_none()
         if user:
-            # Привязываем OAuth к существующему аккаунту
-            user.oauth_provider = provider
-            user.oauth_id = oauth_id
-            if avatar_url and not user.avatar_url:
+            user.oauth_provider = "google"
+            user.oauth_id = google_sub
+            if avatar_url:
                 user.avatar_url = avatar_url
+            if not user.full_name or user.full_name == "Атлет":
+                user.full_name = full_name
             await db.commit()
             await db.refresh(user)
 
-    # 3. Если пользователя нет — создаем нового
+    # 3. Если такого пользователя нет — регистрируем нового
     if not user:
         random_pwd = secrets.token_urlsafe(32)
         user = User(
@@ -247,8 +247,8 @@ async def oauth_login_or_register(
             full_name=full_name,
             role=UserRole.athlete,
             is_active=True,
-            oauth_provider=provider,
-            oauth_id=oauth_id,
+            oauth_provider="google",
+            oauth_id=google_sub,
             avatar_url=avatar_url,
             sensitivity_k=0.030,
             weight_step=2.50,
@@ -264,3 +264,11 @@ async def oauth_login_or_register(
         access_token=access_token,
         refresh_token=refresh_token,
     )
+
+
+async def oauth_login_or_register(
+    db: AsyncSession,
+    data: OAuthLoginRequest | GoogleLoginRequest,
+) -> TokenResponse:
+    """Единый вход через Google OAuth."""
+    return await verify_google_and_login(db, data.id_token)

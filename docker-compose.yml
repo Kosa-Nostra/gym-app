@@ -29,6 +29,7 @@ services:
       ALGORITHM: HS256
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
       REFRESH_TOKEN_EXPIRE_DAYS: 30
+      GOOGLE_CLIENT_ID: 573640505244-3abt7dr2i0gjitek2liv13evoi63dj84.apps.googleusercontent.com
     depends_on:
       db:
         condition: service_healthy

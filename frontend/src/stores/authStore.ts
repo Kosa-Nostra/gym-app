@@ -10,6 +10,7 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (idToken: string) => Promise<void>;
   oauthLogin: (data: OAuthLoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => void;
@@ -32,6 +33,23 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const tokens = await authApi.login({ email, password });
+          set({
+            accessToken: tokens.access_token,
+            refreshTokenValue: tokens.refresh_token,
+            isAuthenticated: true,
+          });
+          const user = await authApi.me();
+          set({ user, isLoading: false });
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      loginWithGoogle: async (idToken: string) => {
+        set({ isLoading: true });
+        try {
+          const tokens = await authApi.googleLogin(idToken);
           set({
             accessToken: tokens.access_token,
             refreshTokenValue: tokens.refresh_token,
