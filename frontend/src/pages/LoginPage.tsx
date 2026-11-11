@@ -1,9 +1,13 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Dumbbell } from 'lucide-react';
 import { LoginForm } from '../components/auth/LoginForm';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 
 export const LoginPage: React.FC = () => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8 relative">
       <div className="absolute top-4 right-4">
@@ -16,7 +20,9 @@ export const LoginPage: React.FC = () => {
         </div>
         <h2 className="text-2xl font-black text-white tracking-tight uppercase">PeakLift</h2>
         <p className="text-xs text-slate-400">
-          Система персонального планирования и авторегуляции нагрузок
+          {isEn
+            ? 'Personal planning and autoregulation engine'
+            : 'Система персонального планирования и авторегуляции нагрузок'}
         </p>
       </div>
 

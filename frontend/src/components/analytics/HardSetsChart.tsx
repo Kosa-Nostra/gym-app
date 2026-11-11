@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   BarChart,
   Bar,
@@ -12,19 +13,11 @@ import {
 } from 'recharts';
 import { useHardSetsWeekly } from '../../hooks/useQueries';
 import type { TargetMuscleGroup } from '../../types';
-
-const MUSCLE_NAMES_RU: Record<TargetMuscleGroup, string> = {
-  chest: 'Грудь',
-  back: 'Спина',
-  quads: 'Квадрицепсы',
-  hamstrings: 'Бицепс бедра',
-  glutes: 'Ягодицы',
-  shoulders: 'Плечи',
-  arms: 'Руки',
-  core: 'Кор',
-};
+import { getMuscleLabel } from '../../utils/exerciseEquipment';
 
 export const HardSetsChart: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const { data: weeklyData, isLoading } = useHardSetsWeekly();
 
   const allMuscles: TargetMuscleGroup[] = [
@@ -45,7 +38,7 @@ export const HardSetsChart: React.FC = () => {
   const chartData = allMuscles.map((mg) => {
     const count = dataMap.get(mg) || 0;
     return {
-      muscle: MUSCLE_NAMES_RU[mg] || mg,
+      muscle: getMuscleLabel(mg, i18n.language),
       hard_sets: count,
     };
   });
@@ -60,9 +53,9 @@ export const HardSetsChart: React.FC = () => {
     <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold text-white">Недельный объём (Hard Sets)</h3>
+          <h3 className="text-base font-bold text-white">{t('analytics.weeklyHardSetsTitle')}</h3>
           <p className="text-xs text-slate-400">
-            Подходы со статусом work @ RPE ≥ 6.5 (RIR ≤ 3.5)
+            {t('analytics.weeklyHardSetsSubtitle')}
           </p>
         </div>
 
@@ -70,22 +63,22 @@ export const HardSetsChart: React.FC = () => {
         <div className="flex items-center gap-3 text-[10px] text-slate-400">
           <div className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm bg-slate-500" />
-            <span>&lt; 10 Поддержка</span>
+            <span>&lt; 10 {isEn ? 'Maintenance' : 'Поддержка'}</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
-            <span>10–20 Оптимум</span>
+            <span>10–20 {isEn ? 'Optimal' : 'Оптимум'}</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" />
-            <span>&gt; 20 Избыток</span>
+            <span>&gt; 20 {isEn ? 'Excess' : 'Избыток'}</span>
           </div>
         </div>
       </div>
 
       {isLoading ? (
         <div className="h-64 flex items-center justify-center text-xs text-slate-500">
-          Загрузка недельного объёма...
+          {isEn ? 'Loading weekly volume...' : 'Загрузка недельного объёма...'}
         </div>
       ) : (
         <div className="h-64 w-full">
@@ -113,7 +106,7 @@ export const HardSetsChart: React.FC = () => {
                   fontSize: '12px',
                   color: '#f8fafc',
                 }}
-                formatter={(val: any) => [`${val} подходов`, 'Hard Sets']}
+                formatter={(val: any) => [`${val} ${isEn ? 'sets' : 'подходов'}`, 'Hard Sets']}
               />
               <ReferenceLine x={10} stroke="#10b981" strokeDasharray="3 3" strokeOpacity={0.6} />
               <ReferenceLine x={20} stroke="#f43f5e" strokeDasharray="3 3" strokeOpacity={0.6} />
@@ -129,7 +122,7 @@ export const HardSetsChart: React.FC = () => {
 
       {weeklyData && (
         <div className="text-[11px] text-slate-400 border-t border-slate-800/60 pt-2 flex justify-between">
-          <span>Суммарно за текущую неделю:</span>
+          <span>{isEn ? 'Total for current week:' : 'Суммарно за текущую неделю:'}</span>
           <strong className="text-white font-bold">{weeklyData.total_hard_sets} hard sets</strong>
         </div>
       )}

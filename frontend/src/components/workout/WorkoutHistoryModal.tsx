@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -34,7 +35,9 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
   onClose,
   sessions,
 }) => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const isEn = i18n.language?.startsWith('en');
 
   // Текущий просматриваемый месяц в календаре
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -155,7 +158,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
     setCurrentDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
   };
 
-  const monthYearTitle = currentDate.toLocaleDateString('ru-RU', {
+  const monthYearTitle = currentDate.toLocaleDateString(isEn ? 'en-US' : 'ru-RU', {
     month: 'long',
     year: 'numeric',
   });
@@ -169,7 +172,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
       if (!map[exId]) {
         map[exId] = {
           exerciseId: exId,
-          name: set.exercise_name || 'Упражнение',
+          name: set.exercise_name || (isEn ? 'Exercise' : 'Упражнение'),
           totalSets: 0,
           bestSetWeight: 0,
           bestSetReps: 0,
@@ -202,7 +205,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
   // Вычисление длительности тренировки
   const getSessionDuration = (session: WorkoutSession): string => {
     if (!session.start_time) return '';
-    if (!session.end_time) return 'В процессе';
+    if (!session.end_time) return isEn ? 'In progress' : 'В процессе';
     const start = new Date(session.start_time).getTime();
     const end = new Date(session.end_time).getTime();
     const diffMin = Math.max(1, Math.round((end - start) / 60000));
@@ -230,7 +233,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
               </span>
             </div>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Интерактивный календарь и карточки выполненных тренировок
+              {t('historyModal.subtitle')}
             </p>
           </div>
 
@@ -254,7 +257,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                   type="button"
                   onClick={handlePrevMonth}
                   className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
-                  title="Предыдущий месяц"
+                  title={t('historyModal.prevMonth')}
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -265,7 +268,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                   type="button"
                   onClick={handleNextMonth}
                   className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
-                  title="Следующий месяц"
+                  title={t('historyModal.nextMonth')}
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -278,20 +281,16 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                   className="text-[11px] font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-1 rounded-xl transition"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>Показать все</span>
+                  <span>{t('historyModal.showAll')}</span>
                 </button>
               )}
             </div>
 
             {/* Дни недели */}
             <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-              <span>Пн</span>
-              <span>Вт</span>
-              <span>Ср</span>
-              <span>Чт</span>
-              <span>Пт</span>
-              <span>Сб</span>
-              <span>Вс</span>
+              {(isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']).map((dayName) => (
+                <span key={dayName}>{dayName}</span>
+              ))}
             </div>
 
             {/* Сетка дней месяца */}
@@ -334,8 +333,8 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                     } ${d.isToday && !d.hasWorkout ? 'border border-indigo-500 text-indigo-400' : ''}`}
                     title={
                       d.hasWorkout
-                        ? `${d.dayNum} число: ${d.isPR ? 'Рекордная тренировка (PR)' : 'Тренировка'}`
-                        : `${d.dayNum} число (нет тренировок)`
+                        ? `${d.dayNum}: ${d.isPR ? (isEn ? 'Record workout (PR)' : 'Рекордная тренировка (PR)') : (isEn ? 'Workout' : 'Тренировка')}`
+                        : `${d.dayNum} (${isEn ? 'no workouts' : 'нет тренировок'})`
                     }
                   >
                     <span>{d.dayNum}</span>
@@ -348,16 +347,18 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
             <div className="flex items-center gap-4 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-md bg-amber-400 shrink-0" />
-                <span>Workout</span>
+                <span>{t('historyModal.workout')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-md bg-orange-500 shrink-0" />
-                <span>PR day</span>
+                <span>{t('historyModal.prDay')}</span>
               </div>
 
               {selectedDayKey && (
                 <div className="ml-auto text-amber-300 font-medium truncate">
-                  Выбран день: {new Date(selectedDayKey).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
+                  {t('historyModal.selectedDay', {
+                    day: new Date(selectedDayKey).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'short' }),
+                  })}
                 </div>
               )}
             </div>
@@ -367,10 +368,10 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                {selectedDayKey ? 'Тренировки за выбранный день' : 'Прошедшие тренировки'}
+                {selectedDayKey ? t('historyModal.workoutsForSelectedDay') : t('historyModal.pastWorkouts')}
               </h4>
               <span className="text-[11px] text-slate-500">
-                Найдено: {displayedSessions.length}
+                {t('historyModal.found', { count: displayedSessions.length })}
               </span>
             </div>
 
@@ -394,7 +395,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="text-sm sm:text-base font-extrabold text-white group-hover:text-amber-300 transition-colors">
-                            {new Date(session.start_time).toLocaleDateString('ru-RU', {
+                            {new Date(session.start_time).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', {
                               weekday: 'short',
                               month: 'short',
                               day: 'numeric',
@@ -402,7 +403,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                             })}
                           </div>
                           <div className="text-xs font-bold text-amber-400 uppercase tracking-wider mt-0.5">
-                            {session.workout_id ? 'СИЛОВАЯ ТРЕНИРОВКА' : 'ТРЕНИРОВОЧНАЯ СЕССИЯ'}
+                            {session.workout_id ? t('historyModal.strengthWorkout') : t('historyModal.trainingSession')}
                           </div>
                           <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-1">
                             {duration && (
@@ -414,7 +415,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                                 <span>•</span>
                               </>
                             )}
-                            <span>{session.total_tonnage.toLocaleString('ru-RU')} кг тоннаж</span>
+                            <span>{session.total_tonnage.toLocaleString(isEn ? 'en-US' : 'ru-RU')} {t('historyModal.kgTonnage')}</span>
                             <span>•</span>
                             <span>{session.hard_sets_count} hard sets</span>
                             {hasPR && (
@@ -430,7 +431,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
 
                         <div className="flex items-center gap-2">
                           <Badge variant={session.is_completed ? 'success' : 'slate'} size="sm">
-                            {session.is_completed ? 'Завершена' : 'В процессе'}
+                            {session.is_completed ? t('home.completed') : t('home.inProgress')}
                           </Badge>
                           <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
                         </div>
@@ -440,9 +441,9 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                       {summaries.length > 0 && (
                         <div className="pt-2 border-t border-slate-800/80 space-y-2">
                           <div className="grid grid-cols-12 text-[10px] font-bold text-slate-500 uppercase tracking-wider pb-1">
-                            <span className="col-span-7">Упражнение</span>
-                            <span className="col-span-2 text-center">Сеты</span>
-                            <span className="col-span-3 text-right">Лучший сет</span>
+                            <span className="col-span-7">{t('historyModal.exercise')}</span>
+                            <span className="col-span-2 text-center">{t('historyModal.sets')}</span>
+                            <span className="col-span-3 text-right">{t('historyModal.bestSet')}</span>
                           </div>
 
                           <div className="space-y-2 divide-y divide-slate-800/30">
@@ -470,7 +471,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                                 <div className="col-span-3 text-right text-slate-200 font-bold">
                                   {ex.bestSetWeight > 0 ? (
                                     <span>
-                                      {ex.bestSetWeight} кг × {ex.bestSetReps || 1}
+                                      {ex.bestSetWeight} {isEn ? 'kg' : 'кг'} × {ex.bestSetReps || 1}
                                     </span>
                                   ) : (
                                     <span className="text-slate-500">—</span>
@@ -488,9 +489,9 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
             ) : (
               <div className="bg-[#18191e] border border-slate-800 rounded-3xl p-8 text-center space-y-3">
                 <Dumbbell className="w-10 h-10 text-slate-600 mx-auto" />
-                <h5 className="text-sm font-bold text-white">В этот день тренировок не было</h5>
+                <h5 className="text-sm font-bold text-white">{t('historyModal.noWorkoutsOnDay')}</h5>
                 <p className="text-xs text-slate-400 max-w-xs mx-auto">
-                  Выберите день с желтой или оранжевой отметкой в календаре, либо сбросьте фильтр
+                  {t('historyModal.selectDayWithMark')}
                 </p>
                 {selectedDayKey && (
                   <button
@@ -498,7 +499,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                     onClick={() => setSelectedDayKey(null)}
                     className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-400 transition"
                   >
-                    Показать все тренировки
+                    {t('historyModal.showAllWorkoutsBtn')}
                   </button>
                 )}
               </div>

@@ -1,8 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Timer, X, Plus, RotateCcw } from 'lucide-react';
 import { useRestTimer } from '../../hooks/useRestTimer';
 
 export const FloatingTimer: React.FC = () => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const { seconds, isRunning, formattedTime, progressPct, stopTimer, startTimer } = useRestTimer();
 
   if (!isRunning && seconds <= 0) return null;
@@ -41,7 +44,7 @@ export const FloatingTimer: React.FC = () => {
 
           <div>
             <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-              Отдых между сетами
+              {isEn ? 'Rest between sets' : 'Отдых между сетами'}
             </div>
             <div className="text-xl font-black text-white tabular-nums tracking-tight">
               {formattedTime}
@@ -53,16 +56,16 @@ export const FloatingTimer: React.FC = () => {
           <button
             onClick={() => startTimer(seconds + 30)}
             className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 active:scale-95 transition text-xs font-semibold flex items-center gap-0.5"
-            title="+30 сек"
+            title="+30s"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>30с</span>
+            <span>{isEn ? '30s' : '30с'}</span>
           </button>
 
           <button
             onClick={() => startTimer(180)}
             className="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 active:scale-95 transition"
-            title="Сброс на 3 мин"
+            title={isEn ? 'Reset to 3 min' : 'Сброс на 3 мин'}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -70,7 +73,7 @@ export const FloatingTimer: React.FC = () => {
           <button
             onClick={stopTimer}
             className="p-2 rounded-xl bg-slate-800/80 text-slate-400 hover:text-rose-400 hover:bg-slate-800 active:scale-95 transition"
-            title="Закрыть"
+            title={isEn ? 'Close' : 'Закрыть'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -79,4 +82,3 @@ export const FloatingTimer: React.FC = () => {
     </div>
   );
 };
-

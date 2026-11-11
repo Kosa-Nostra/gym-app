@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, ArrowLeft, Save, Edit3, Dumbbell } from 'lucide-react';
 import { useCreateProgram, useUpdateProgram, useProgram, useExercises } from '../../hooks/useQueries';
 import type { PeriodizationType, WorkoutCreate, WorkoutExerciseCreate, Exercise } from '../../types';
@@ -9,10 +10,12 @@ import { ExercisePickerModal } from '../workout/ExercisePickerModal';
 import {
   getExerciseEquipment,
   getEquipmentLabel,
-  MUSCLE_LABELS,
+  getMuscleLabel,
 } from '../../utils/exerciseEquipment';
 
 export const ProgramForm: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const { id } = useParams<{ id?: string }>();
   const isEditMode = Boolean(id);
   const navigate = useNavigate();
@@ -186,7 +189,7 @@ export const ProgramForm: React.FC = () => {
   if (isEditMode && isLoadingProgram) {
     return (
       <div className="text-center py-20 text-slate-400 text-xs animate-pulse">
-        Загрузка параметров программы...
+        {isEn ? 'Loading program parameters...' : 'Загрузка параметров программы...'}
       </div>
     );
   }
@@ -202,7 +205,7 @@ export const ProgramForm: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>{isEditMode ? 'Назад к программе' : 'Назад к списку'}</span>
+          <span>{isEditMode ? (isEn ? 'Back to program' : 'Назад к программе') : (isEn ? 'Back to list' : 'Назад к списку')}</span>
         </button>
 
         <Button
@@ -213,7 +216,7 @@ export const ProgramForm: React.FC = () => {
           className="rounded-xl"
         >
           <Save className="w-4 h-4 mr-1.5" />
-          {isEditMode ? 'Сохранить изменения' : 'Создать программу'}
+          {isEditMode ? (isEn ? 'Save Changes' : 'Сохранить изменения') : (isEn ? 'Create Program' : 'Создать программу')}
         </Button>
       </div>
 
@@ -222,37 +225,39 @@ export const ProgramForm: React.FC = () => {
         <div className="flex items-center gap-2">
           {isEditMode && <Edit3 className="w-4 h-4 text-indigo-400" />}
           <h3 className="text-base font-bold text-white">
-            {isEditMode ? 'Редактирование программы' : 'Параметры новой программы'}
+            {isEditMode
+              ? (isEn ? 'Edit Program' : 'Редактирование программы')
+              : (isEn ? 'New Program Settings' : 'Параметры новой программы')}
           </h3>
         </div>
 
         <Input
-          label="Название программы"
+          label={t('programs.programTitle')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Например: Силовой блок DUP 4 недели"
+          placeholder={isEn ? 'E.g. Strength Block DUP 4 weeks' : 'Например: Силовой блок DUP 4 недели'}
           required
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Тип периодизации
+              {t('programs.periodization')}
             </label>
             <select
               value={periodization}
               onChange={(e) => setPeriodization(e.target.value as PeriodizationType)}
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
             >
-              <option value="dup">Волнообразная (DUP)</option>
-              <option value="linear">Линейная (Linear)</option>
-              <option value="block">Блочная (Block)</option>
+              <option value="dup">{isEn ? 'Undulating (DUP)' : 'Волнообразная (DUP)'}</option>
+              <option value="linear">{isEn ? 'Linear' : 'Линейная (Linear)'}</option>
+              <option value="block">{isEn ? 'Block' : 'Блочная (Block)'}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Количество микроциклов
+              {isEn ? 'Number of microcycles' : 'Количество микроциклов'}
             </label>
             <input
               type="number"
@@ -267,13 +272,13 @@ export const ProgramForm: React.FC = () => {
 
         <div>
           <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            Описание программы
+            {t('programs.description')}
           </label>
           <textarea
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Цели, специфика распределения интенсивности и отдыха..."
+            placeholder={isEn ? 'Goals, intensity distribution, and rest...' : 'Цели, специфика распределения интенсивности и отдыха...'}
             className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
           />
         </div>
@@ -283,9 +288,9 @@ export const ProgramForm: React.FC = () => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-white">Тренировочные дни</h3>
+            <h3 className="text-base font-bold text-white">{isEn ? 'Workout Days' : 'Тренировочные дни'}</h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Настройте упражнения, плановые сеты, повторы и RPE для каждого дня
+              {isEn ? 'Configure exercises, planned sets, reps, and RPE for each day' : 'Настройте упражнения, плановые сеты, повторы и RPE для каждого дня'}
             </p>
           </div>
           <Button
@@ -296,7 +301,7 @@ export const ProgramForm: React.FC = () => {
             className="rounded-xl"
           >
             <Plus className="w-4 h-4 mr-1" />
-            Добавить день
+            {isEn ? 'Add day' : 'Добавить день'}
           </Button>
         </div>
 
@@ -315,7 +320,7 @@ export const ProgramForm: React.FC = () => {
                   setWorkouts(updated);
                 }}
                 className="bg-transparent font-bold text-white text-sm focus:outline-none border-b border-dashed border-slate-700 pb-0.5"
-                placeholder={`День ${dayIdx + 1}`}
+                placeholder={`${isEn ? 'Day' : 'День'} ${dayIdx + 1}`}
               />
 
               {workouts.length > 1 && (
@@ -323,7 +328,7 @@ export const ProgramForm: React.FC = () => {
                   type="button"
                   onClick={() => removeWorkoutDay(dayIdx)}
                   className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer"
-                  title="Удалить день"
+                  title={isEn ? 'Delete day' : 'Удалить день'}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -343,7 +348,7 @@ export const ProgramForm: React.FC = () => {
                   >
                     <div className="flex-1 min-w-0">
                       <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
-                        Упражнение
+                        {isEn ? 'Exercise' : 'Упражнение'}
                       </label>
                       <button
                         type="button"
@@ -353,32 +358,32 @@ export const ProgramForm: React.FC = () => {
                         <div className="min-w-0 flex-1">
                           <div className="font-semibold text-slate-100 group-hover:text-indigo-300 truncate text-xs flex items-center gap-1.5">
                             <Dumbbell className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                            <span className="truncate">{currentEx?.name || 'Выберите упражнение'}</span>
+                            <span className="truncate">{currentEx?.name || (isEn ? 'Select exercise' : 'Выберите упражнение')}</span>
                           </div>
                           <div className="flex items-center gap-1.5 mt-1 text-[10px] text-slate-400">
                             {currentEx ? (
                               <>
                                 <span className="text-slate-300 font-medium">
-                                  {getEquipmentLabel(eqType)}
+                                  {getEquipmentLabel(eqType, i18n.language)}
                                 </span>
                                 <span>•</span>
                                 <span className="text-slate-400">
-                                  {MUSCLE_LABELS[currentEx.primary_muscle] || currentEx.primary_muscle}
+                                  {getMuscleLabel(currentEx.primary_muscle, i18n.language)}
                                 </span>
                                 {currentEx.is_compound && (
                                   <>
                                     <span>•</span>
-                                    <span className="text-indigo-400 font-semibold">Базовое</span>
+                                    <span className="text-indigo-400 font-semibold">{t('exercisePicker.compound')}</span>
                                   </>
                                 )}
                               </>
                             ) : (
-                              <span className="text-slate-500">Нажмите, чтобы выбрать</span>
+                              <span className="text-slate-500">{isEn ? 'Click to select' : 'Нажмите, чтобы выбрать'}</span>
                             )}
                           </div>
                         </div>
                         <span className="text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-slate-300 group-hover:text-white group-hover:bg-indigo-600 transition shrink-0 font-medium">
-                          Сменить
+                          {isEn ? 'Change' : 'Сменить'}
                         </span>
                       </button>
                     </div>
@@ -386,7 +391,7 @@ export const ProgramForm: React.FC = () => {
                     <div className="grid grid-cols-3 gap-2 sm:w-64">
                       <div>
                         <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
-                          Сеты
+                          {t('programs.sets')}
                         </label>
                         <input
                           type="number"
@@ -407,7 +412,7 @@ export const ProgramForm: React.FC = () => {
 
                       <div>
                         <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
-                          Повторы
+                          {t('programs.reps')}
                         </label>
                         <input
                           type="number"
@@ -443,7 +448,7 @@ export const ProgramForm: React.FC = () => {
                       type="button"
                       onClick={() => removeExerciseFromDay(dayIdx, exIdx)}
                       className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition self-end sm:self-center cursor-pointer"
-                      title="Удалить упражнение"
+                      title={isEn ? 'Remove exercise' : 'Удалить упражнение'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -457,7 +462,7 @@ export const ProgramForm: React.FC = () => {
                 className="w-full py-2.5 rounded-xl border border-dashed border-slate-800 text-xs font-semibold text-slate-400 hover:text-indigo-400 hover:border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer bg-slate-950/30"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Добавить упражнение в этот день</span>
+                <span>{isEn ? 'Add exercise to this day' : 'Добавить упражнение в этот день'}</span>
               </button>
             </div>
           </div>
@@ -477,8 +482,8 @@ export const ProgramForm: React.FC = () => {
         onSelectExercise={handleSelectExercise}
         title={
           pickerState.exIndex !== null
-            ? 'Сменить упражнение'
-            : `Выбор упражнения (День ${pickerState.dayIndex + 1})`
+            ? (isEn ? 'Change exercise' : 'Сменить упражнение')
+            : (isEn ? `Select exercise (Day ${pickerState.dayIndex + 1})` : `Выбор упражнения (День ${pickerState.dayIndex + 1})`)
         }
       />
     </form>

@@ -8,7 +8,8 @@ import { Button } from '../ui/Button';
 import { GoogleLoginButton } from './GoogleLoginButton';
 
 export const RegisterForm: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const navigate = useNavigate();
   const { register, isLoading } = useAuthStore();
 
@@ -89,32 +90,32 @@ export const RegisterForm: React.FC = () => {
       <div className="grid grid-cols-2 gap-3 pt-1">
         <div>
           <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            Скорость прогрессии
+            {isEn ? 'Progression Rate' : 'Скорость прогрессии'}
           </label>
           <select
             value={sensitivityK}
             onChange={(e) => setSensitivityK(Number(e.target.value))}
             className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           >
-            <option value={0.025}>0.025 (Опытный атлет)</option>
-            <option value={0.030}>0.030 (Стандартный, рекомендован)</option>
-            <option value={0.040}>0.040 (Средний уровень)</option>
-            <option value={0.050}>0.050 (Новичок)</option>
+            <option value={0.025}>{isEn ? '0.025 (Advanced athlete)' : '0.025 (Опытный атлет)'}</option>
+            <option value={0.030}>{isEn ? '0.030 (Standard, recommended)' : '0.030 (Стандартный, рекомендован)'}</option>
+            <option value={0.040}>{isEn ? '0.040 (Intermediate level)' : '0.040 (Средний уровень)'}</option>
+            <option value={0.050}>{isEn ? '0.050 (Beginner)' : '0.050 (Новичок)'}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            Шаг дисков (кг)
+            {isEn ? 'Plate step (kg)' : 'Шаг дисков (кг)'}
           </label>
           <select
             value={weightStep}
             onChange={(e) => setWeightStep(Number(e.target.value))}
             className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           >
-            <option value={1.25}>1.25 кг</option>
-            <option value={2.50}>2.50 кг</option>
-            <option value={5.00}>5.00 кг</option>
+            <option value={1.25}>1.25 {isEn ? 'kg' : 'кг'}</option>
+            <option value={2.50}>2.50 {isEn ? 'kg' : 'кг'}</option>
+            <option value={5.00}>5.00 {isEn ? 'kg' : 'кг'}</option>
           </select>
         </div>
       </div>
@@ -130,7 +131,7 @@ export const RegisterForm: React.FC = () => {
         {t('auth.register', 'Зарегистрироваться')}
       </Button>
 
-      <GoogleLoginButton label="или продолжить с Google" />
+      <GoogleLoginButton label={t('auth.orGoogleRegister', 'или продолжить с Google')} />
 
       <p className="text-center text-xs text-slate-400 mt-4">
         {t('auth.hasAccount', 'Уже есть аккаунт?')}{' '}

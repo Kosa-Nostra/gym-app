@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Calendar, ChevronRight, Dumbbell } from 'lucide-react';
 import { E1RMChart } from './E1RMChart';
 import { HardSetsChart } from './HardSetsChart';
@@ -10,6 +11,8 @@ import { Badge } from '../ui/Badge';
 import { ExercisePickerModal } from '../workout/ExercisePickerModal';
 
 export const AnalyticsDashboard: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const navigate = useNavigate();
   const { data: history } = useSessionsHistory(0, 10);
   const { data: exercises } = useExercises();
@@ -19,9 +22,9 @@ export const AnalyticsDashboard: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-black text-white tracking-tight">Аналитический дашборд</h2>
+          <h2 className="text-xl font-black text-white tracking-tight">{t('analytics.dashboardTitle')}</h2>
           <p className="text-xs text-slate-400 mt-1">
-            Метрики авторегуляции, динамика силы и адаптация тренировочного объёма
+            {t('analytics.dashboardSubtitle')}
           </p>
         </div>
 
@@ -31,7 +34,7 @@ export const AnalyticsDashboard: React.FC = () => {
           className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500 text-xs text-slate-200 hover:text-white font-semibold flex items-center gap-2 transition cursor-pointer self-start sm:self-auto shadow-md"
         >
           <Dumbbell className="w-4 h-4 text-indigo-400" />
-          <span>Каталог упражнений и рекорды</span>
+          <span>{t('analytics.catalogButton')}</span>
         </button>
       </div>
 
@@ -43,10 +46,10 @@ export const AnalyticsDashboard: React.FC = () => {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-            Журнал тренировок
+            {t('analytics.workoutLog')}
           </h3>
           <span className="text-[11px] text-slate-400">
-            Завершено сессий: {history?.filter((s) => s.is_completed).length || 0}
+            {t('analytics.sessionsCompleted', { count: history?.filter((s) => s.is_completed).length || 0 })}
           </span>
         </div>
 
@@ -65,7 +68,7 @@ export const AnalyticsDashboard: React.FC = () => {
                   </div>
                   <div>
                     <div className="font-bold text-white group-hover:text-indigo-300 transition-colors">
-                      {new Date(sess.start_time).toLocaleDateString('ru-RU', {
+                      {new Date(sess.start_time).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', {
                         weekday: 'short',
                         day: 'numeric',
                         month: 'short',
@@ -75,15 +78,15 @@ export const AnalyticsDashboard: React.FC = () => {
                       })}
                     </div>
                     <div className="text-[11px] text-slate-400">
-                      Тоннаж: {sess.total_tonnage} кг • {sess.hard_sets_count} hard sets
-                      {sess.readiness_score ? ` • Самочувствие: ${sess.readiness_score}/10` : ''}
+                      {isEn ? 'Tonnage' : 'Тоннаж'}: {sess.total_tonnage} {isEn ? 'kg' : 'кг'} • {sess.hard_sets_count} hard sets
+                      {sess.readiness_score ? ` • ${isEn ? 'Readiness' : 'Самочувствие'}: ${sess.readiness_score}/10` : ''}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Badge variant={sess.is_completed ? 'success' : 'slate'} size="sm">
-                    {sess.is_completed ? 'Завершена' : 'В процессе'}
+                    {sess.is_completed ? t('home.completed') : t('home.inProgress')}
                   </Badge>
                   <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" />
                 </div>
@@ -91,7 +94,7 @@ export const AnalyticsDashboard: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-500 text-center py-4">Журнал тренировок пуст</p>
+          <p className="text-xs text-slate-500 text-center py-4">{t('analytics.workoutLogEmpty')}</p>
         )}
       </div>
 
@@ -101,7 +104,7 @@ export const AnalyticsDashboard: React.FC = () => {
         onClose={() => setIsCatalogOpen(false)}
         exercises={exercises || []}
         onSelectExercise={() => setIsCatalogOpen(false)}
-        title="Каталог упражнений и рекорды"
+        title={t('analytics.catalogButton')}
       />
     </div>
   );

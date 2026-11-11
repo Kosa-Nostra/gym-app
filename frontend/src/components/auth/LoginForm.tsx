@@ -78,7 +78,7 @@ export const LoginForm: React.FC = () => {
         {t('auth.login', 'Войти')}
       </Button>
 
-      <GoogleLoginButton label="или войти через Google" />
+      <GoogleLoginButton label={t('auth.orGoogle', 'или войти через Google')} />
 
       <p className="text-center text-xs text-slate-400 mt-4">
         {t('auth.noAccount', 'Нет аккаунта?')}{' '}

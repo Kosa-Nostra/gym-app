@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Dumbbell } from 'lucide-react';
 import type { SessionSet, CompleteSetData } from '../../types';
 import { Badge } from '../ui/Badge';
@@ -17,6 +18,9 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
   onCompleteSet,
   isLoading = false,
 }) => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+
   const completedCount = sets.filter((s) => s.is_completed).length;
   const isAllCompleted = completedCount === sets.length;
 
@@ -30,24 +34,26 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
           <div>
             <h3 className="text-base font-bold text-white leading-tight">{exerciseName}</h3>
             <p className="text-[11px] text-slate-400">
-              Выполнено {completedCount} из {sets.length} подходов
+              {isEn
+                ? `Completed ${completedCount} of ${sets.length} sets`
+                : `Выполнено ${completedCount} из ${sets.length} подходов`}
             </p>
           </div>
         </div>
 
         {isAllCompleted ? (
           <Badge variant="success" size="sm">
-            Завершено
+            {isEn ? 'Completed' : 'Завершено'}
           </Badge>
         ) : (
           <Badge variant="primary" size="sm">
-            В процессе
+            {isEn ? 'In progress' : 'В процессе'}
           </Badge>
         )}
       </div>
 
       <div className="space-y-2.5">
-        {sets.map((set, index) => {
+        {sets.map((set) => {
           // Активным считается первый незавершённый подход
           const firstIncomplete = sets.find((s) => !s.is_completed);
           const isActive = firstIncomplete?.id === set.id;
@@ -66,4 +72,3 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
     </div>
   );
 };
-

@@ -1,12 +1,19 @@
 export type EquipmentType = 'all' | 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight';
 
-export const EQUIPMENT_OPTIONS: { id: EquipmentType; label: string }[] = [
-  { id: 'all', label: 'Все снаряды' },
-  { id: 'barbell', label: 'Штанга' },
-  { id: 'dumbbell', label: 'Гантели' },
-  { id: 'machine', label: 'Тренажёры' },
-  { id: 'cable', label: 'Блочные (кабель)' },
-  { id: 'bodyweight', label: 'Собственный вес' },
+export interface EquipmentOptionItem {
+  id: EquipmentType;
+  label: string;
+  labelRu: string;
+  labelEn: string;
+}
+
+export const EQUIPMENT_OPTIONS: EquipmentOptionItem[] = [
+  { id: 'all', label: 'Все снаряды', labelRu: 'Все снаряды', labelEn: 'All Equipment' },
+  { id: 'barbell', label: 'Штанга', labelRu: 'Штанга', labelEn: 'Barbell' },
+  { id: 'dumbbell', label: 'Гантели', labelRu: 'Гантели', labelEn: 'Dumbbell' },
+  { id: 'machine', label: 'Тренажёры', labelRu: 'Тренажёры', labelEn: 'Machine' },
+  { id: 'cable', label: 'Блочные (кабель)', labelRu: 'Блочные (кабель)', labelEn: 'Cable' },
+  { id: 'bodyweight', label: 'Собственный вес', labelRu: 'Собственный вес', labelEn: 'Bodyweight' },
 ];
 
 export interface MuscleOptionItem {
@@ -160,8 +167,48 @@ export function getExerciseEquipment(exerciseName: string, description?: string 
   return 'barbell';
 }
 
-export function getEquipmentLabel(type: EquipmentType): string {
+export const MUSCLE_LABELS_EN: Record<string, string> = {
+  chest: 'Chest',
+  front_delts: 'Front delts',
+  middle_delts: 'Middle delts',
+  rear_delts: 'Rear delts',
+  shoulders: 'Shoulders',
+  biceps: 'Biceps',
+  triceps: 'Triceps',
+  forearms: 'Forearms',
+  arms: 'Arms',
+  lats: 'Lats',
+  upper_back: 'Upper back',
+  lower_back: 'Lower back',
+  back: 'Back',
+  neck: 'Neck',
+  abs: 'Abs',
+  core: 'Core',
+  glutes: 'Glutes',
+  hamstrings: 'Hamstrings',
+  quadriceps: 'Quadriceps',
+  quads: 'Quadriceps',
+  abductors: 'Abductors',
+  adductors: 'Adductors',
+  calves: 'Calves',
+  olympic: 'Olympic',
+  full_body: 'Full-body',
+  traps: 'Traps',
+  other: 'Other',
+};
+
+export function getEquipmentLabel(type: EquipmentType, lang: string = 'ru'): string {
+  const isEn = lang?.startsWith('en');
   const item = EQUIPMENT_OPTIONS.find((opt) => opt.id === type);
-  return item ? item.label : 'Оснащение';
+  if (!item) return isEn ? 'Equipment' : 'Оснащение';
+  return isEn ? item.labelEn : item.labelRu;
+}
+
+export function getMuscleLabel(muscle: string, lang: string = 'ru'): string {
+  const isEn = lang?.startsWith('en');
+  if (isEn) {
+    return MUSCLE_LABELS_EN[muscle] || muscle;
+  }
+  return MUSCLE_LABELS[muscle] || muscle;
 }
 

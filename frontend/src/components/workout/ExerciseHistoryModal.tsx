@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Calendar, Dumbbell, Award, Flame, TrendingUp, CheckCircle2, Clock } from 'lucide-react';
 import type { Exercise, ExerciseHistoryResponse } from '../../types';
 import { exercisesApi } from '../../api/exercises';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import { getEquipmentLabel, getExerciseEquipment, MUSCLE_LABELS } from '../../utils/exerciseEquipment';
+import { getEquipmentLabel, getExerciseEquipment, getMuscleLabel } from '../../utils/exerciseEquipment';
 
 interface ExerciseHistoryModalProps {
   isOpen: boolean;
@@ -19,6 +20,8 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
   exercise,
   onSelectExercise,
 }) => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const [history, setHistory] = useState<ExerciseHistoryResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,13 +41,13 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
       .then((data) => {
         setHistory(data);
       })
-      .catch((err) => {
-        setError('Не удалось загрузить историю выполнения упражнения.');
+      .catch(() => {
+        setError(t('exercisePicker.errorHistory'));
       })
       .finally(() => {
         setIsLoading(false);
       });
-  }, [isOpen, exercise]);
+  }, [isOpen, exercise, t]);
 
   if (!isOpen || !exercise) return null;
 
@@ -53,7 +56,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
   const formatDate = (dateStr: string) => {
     try {
       const d = new Date(dateStr);
-      return d.toLocaleDateString('ru-RU', {
+      return d.toLocaleDateString(isEn ? 'en-US' : 'ru-RU', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -76,13 +79,13 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
           <div className="space-y-1.5 min-w-0 pr-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs px-2.5 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-400 font-semibold border border-indigo-500/20">
-                {getEquipmentLabel(eqType)}
+                {getEquipmentLabel(eqType, i18n.language)}
               </span>
               <span className="text-xs px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-300 font-medium border border-slate-700/50">
-                {MUSCLE_LABELS[exercise.primary_muscle] || exercise.primary_muscle}
+                {getMuscleLabel(exercise.primary_muscle, i18n.language)}
               </span>
               <Badge variant={exercise.is_compound ? 'primary' : 'slate'} size="sm">
-                {exercise.is_compound ? 'Базовое' : 'Изоляция'}
+                {exercise.is_compound ? t('exercisePicker.compound') : t('exercisePicker.isolation')}
               </Badge>
             </div>
 
@@ -99,7 +102,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0"
-            title="Закрыть"
+            title={t('exercisePicker.close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -110,7 +113,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
           {isLoading ? (
             <div className="py-16 text-center space-y-3">
               <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-xs text-slate-400">Загрузка истории упражнения...</p>
+              <p className="text-xs text-slate-400">{t('exercisePicker.loadingHistory')}</p>
             </div>
           ) : error ? (
             <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs text-center">
@@ -123,7 +126,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
                 <div className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 text-center">
                   <div className="flex items-center justify-center gap-1 text-slate-400 text-[10px] uppercase font-bold mb-1">
                     <Flame className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Тренировок</span>
+                    <span>{t('exercisePicker.workoutsCount')}</span>
                   </div>
                   <div className="text-lg font-black text-white tabular-nums">
                     {history.total_sessions}
@@ -133,7 +136,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
                 <div className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 text-center">
                   <div className="flex items-center justify-center gap-1 text-slate-400 text-[10px] uppercase font-bold mb-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Подходов</span>
+                    <span>{t('exercisePicker.setsCount')}</span>
                   </div>
                   <div className="text-lg font-black text-white tabular-nums">
                     {history.total_sets}
@@ -143,20 +146,20 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
                 <div className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 text-center">
                   <div className="flex items-center justify-center gap-1 text-slate-400 text-[10px] uppercase font-bold mb-1">
                     <Award className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Рекорд веса</span>
+                    <span>{t('exercisePicker.maxWeightRecord')}</span>
                   </div>
                   <div className="text-lg font-black text-indigo-300 tabular-nums">
-                    {history.max_weight !== null ? `${history.max_weight} кг` : '—'}
+                    {history.max_weight !== null ? `${history.max_weight} ${isEn ? 'kg' : 'кг'}` : '—'}
                   </div>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 text-center">
                   <div className="flex items-center justify-center gap-1 text-slate-400 text-[10px] uppercase font-bold mb-1">
                     <TrendingUp className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Лучший e1RM</span>
+                    <span>{t('exercisePicker.bestE1RM')}</span>
                   </div>
                   <div className="text-lg font-black text-purple-300 tabular-nums">
-                    {history.best_e1rm ? `${Math.round(history.best_e1rm)} кг` : '—'}
+                    {history.best_e1rm ? `${Math.round(history.best_e1rm)} ${isEn ? 'kg' : 'кг'}` : '—'}
                   </div>
                 </div>
               </div>
@@ -165,7 +168,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
               <div className="space-y-3">
                 <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Прошлые выполнения ({history.sessions.length})</span>
+                  <span>{t('exercisePicker.pastPerformances', { count: history.sessions.length })}</span>
                 </h4>
 
                 {history.sessions.length === 0 ? (
@@ -174,10 +177,10 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
                       <Dumbbell className="w-5 h-5 text-slate-400" />
                     </div>
                     <p className="text-xs font-bold text-slate-200">
-                      Это упражнение ещё не выполнялось
+                      {t('exercisePicker.notPerformedYet')}
                     </p>
                     <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                      После того как вы выполните его в тренировочной сессии, здесь появится подробная история подходов, весов, RPE и расчетный 1ПМ.
+                      {t('exercisePicker.notPerformedDesc')}
                     </p>
                   </div>
                 ) : (
@@ -206,8 +209,8 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
                           <table className="w-full text-xs text-left">
                             <thead>
                               <tr className="text-[10px] text-slate-500 uppercase border-b border-slate-800">
-                                <th className="pb-1.5 font-bold">Сет</th>
-                                <th className="pb-1.5 font-bold">Факт (Вес × Повторы)</th>
+                                <th className="pb-1.5 font-bold">{t('exercisePicker.set')}</th>
+                                <th className="pb-1.5 font-bold">{t('exercisePicker.factWeightReps')}</th>
                                 <th className="pb-1.5 font-bold text-center">RPE</th>
                                 <th className="pb-1.5 font-bold text-right">e1RM</th>
                               </tr>
@@ -224,13 +227,13 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
                                       #{s.set_order}
                                     </td>
                                     <td className="py-1.5 font-semibold text-white">
-                                      {weight} кг × {reps}
+                                      {weight} {isEn ? 'kg' : 'кг'} × {reps}
                                     </td>
                                     <td className="py-1.5 text-center font-bold text-indigo-400">
                                       {rpe}
                                     </td>
                                     <td className="py-1.5 text-right font-medium text-purple-300 tabular-nums">
-                                      {s.computed_e1rm ? `${Math.round(s.computed_e1rm)} кг` : '—'}
+                                      {s.computed_e1rm ? `${Math.round(s.computed_e1rm)} ${isEn ? 'kg' : 'кг'}` : '—'}
                                     </td>
                                   </tr>
                                 );
@@ -250,7 +253,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
         {/* Футер с кнопками */}
         <div className="p-4 border-t border-slate-800 bg-slate-900/90 flex items-center justify-between gap-3 sticky bottom-0">
           <Button variant="outline" size="sm" onClick={onClose} className="rounded-xl">
-            Закрыть
+            {t('exercisePicker.close')}
           </Button>
 
           {onSelectExercise && (
@@ -263,7 +266,7 @@ export const ExerciseHistoryModal: React.FC<ExerciseHistoryModalProps> = ({
               }}
               className="rounded-xl shadow-lg shadow-indigo-600/30"
             >
-              Выбрать это упражнение
+              {t('exercisePicker.selectThisExercise')}
             </Button>
           )}
         </div>

@@ -14,13 +14,15 @@ i18n
       en: { translation: en },
     },
     fallbackLng: 'ru',
-    lng: 'ru',
+    supportedLngs: ['ru', 'en'],
+    nonExplicitSupportedLngs: true,
     interpolation: {
       escapeValue: false,
     },
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
+      lookupLocalStorage: 'i18nextLng',
     },
   });
 

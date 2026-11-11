@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   LineChart,
   Line,
@@ -14,10 +15,12 @@ import { ExercisePickerModal } from '../workout/ExercisePickerModal';
 import {
   getExerciseEquipment,
   getEquipmentLabel,
-  MUSCLE_LABELS,
+  getMuscleLabel,
 } from '../../utils/exerciseEquipment';
 
 export const E1RMChart: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const { data: exercises } = useExercises();
   const { data: history } = useSessionsHistory(0, 20);
   const [selectedExerciseId, setSelectedExerciseId] = useState<string>('');
@@ -51,7 +54,7 @@ export const E1RMChart: React.FC = () => {
   const { data: trendData, isLoading } = useE1RMTrend(currentExId, period);
 
   const chartPoints = (trendData?.data_points || []).map((pt) => ({
-    date: new Date(pt.date).toLocaleDateString('ru-RU', { month: 'short', day: 'numeric' }),
+    date: new Date(pt.date).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', { month: 'short', day: 'numeric' }),
     e1rm: pt.e1rm,
     weight: pt.weight_kg,
     reps: pt.reps,
@@ -62,9 +65,9 @@ export const E1RMChart: React.FC = () => {
     <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-white">Прогрессия e1RM</h3>
+          <h3 className="text-base font-bold text-white">{t('analytics.e1rmTitle')}</h3>
           <p className="text-xs text-slate-400">
-            Оценочный 1RM по ансамблю формул (Эпли, Бжицки, Уоттен, Ломбарди)
+            {t('analytics.e1rmSubtitle')}
           </p>
         </div>
 
@@ -74,15 +77,15 @@ export const E1RMChart: React.FC = () => {
             type="button"
             onClick={() => setIsPickerOpen(true)}
             className="px-3 py-1.5 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-xl text-xs text-slate-200 flex items-center gap-2 group transition cursor-pointer max-w-[280px] shadow-sm"
-            title="Выбрать упражнение из каталога"
+            title={t('analytics.selectExercise')}
           >
             <Dumbbell className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
             <div className="truncate text-left flex-1 min-w-0">
               <div className="font-semibold text-white group-hover:text-indigo-300 truncate flex items-center gap-1.5">
-                <span className="truncate">{currentExercise?.name || 'Выбрать упражнение'}</span>
+                <span className="truncate">{currentExercise?.name || t('analytics.selectExercise')}</span>
                 {isDefaultLast && (
                   <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-normal shrink-0">
-                    последнее
+                    {t('analytics.latestBadge')}
                   </span>
                 )}
               </div>
@@ -90,12 +93,13 @@ export const E1RMChart: React.FC = () => {
                 <div className="text-[10px] text-slate-400 truncate flex items-center gap-1">
                   <span>
                     {getEquipmentLabel(
-                      getExerciseEquipment(currentExercise.name, currentExercise.description)
+                      getExerciseEquipment(currentExercise.name, currentExercise.description),
+                      i18n.language
                     )}
                   </span>
                   <span>•</span>
                   <span>
-                    {MUSCLE_LABELS[currentExercise.primary_muscle] || currentExercise.primary_muscle}
+                    {getMuscleLabel(currentExercise.primary_muscle, i18n.language)}
                   </span>
                 </div>
               )}
@@ -122,7 +126,7 @@ export const E1RMChart: React.FC = () => {
 
       {isLoading ? (
         <div className="h-64 flex items-center justify-center text-xs text-slate-500">
-          Загрузка тренда...
+          {isEn ? 'Loading trend...' : 'Загрузка тренда...'}
         </div>
       ) : chartPoints.length > 0 ? (
         <div className="h-64 w-full">
@@ -139,8 +143,8 @@ export const E1RMChart: React.FC = () => {
                   fontSize: '12px',
                   color: '#f8fafc',
                 }}
-                formatter={(val: any) => [`${val} кг`, 'e1RM']}
-                labelFormatter={(label) => `Дата: ${label}`}
+                formatter={(val: any) => [`${val} ${isEn ? 'kg' : 'кг'}`, 'e1RM']}
+                labelFormatter={(label) => `${isEn ? 'Date' : 'Дата'}: ${label}`}
               />
               <Line
                 type="monotone"
@@ -155,20 +159,22 @@ export const E1RMChart: React.FC = () => {
         </div>
       ) : (
         <div className="h-64 flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-slate-950/40 border border-dashed border-slate-800 text-xs text-slate-400 space-y-1">
-          <p className="font-semibold text-slate-300">Нет данных для выбранного упражнения</p>
-          <p>Завершите хотя бы один рабочий подход, чтобы зафиксировать e1RM</p>
+          <p className="font-semibold text-slate-300">
+            {isEn ? 'No data for selected exercise' : 'Нет данных для выбранного упражнения'}
+          </p>
+          <p>{isEn ? 'Complete at least one working set to record e1RM' : 'Завершите хотя бы один рабочий подход, чтобы зафиксировать e1RM'}</p>
         </div>
       )}
 
       {trendData && trendData.best_e1rm && (
         <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60 text-xs">
           <div>
-            <span className="text-slate-400">Текущий e1RM:</span>{' '}
-            <strong className="text-white">{trendData.current_e1rm} кг</strong>
+            <span className="text-slate-400">{isEn ? 'Current e1RM:' : 'Текущий e1RM:'}</span>{' '}
+            <strong className="text-white">{trendData.current_e1rm} {isEn ? 'kg' : 'кг'}</strong>
           </div>
           <div>
-            <span className="text-slate-400">Рекордный e1RM:</span>{' '}
-            <strong className="text-indigo-400">{trendData.best_e1rm} кг</strong>
+            <span className="text-slate-400">{isEn ? 'Record e1RM:' : 'Рекордный e1RM:'}</span>{' '}
+            <strong className="text-indigo-400">{trendData.best_e1rm} {isEn ? 'kg' : 'кг'}</strong>
           </div>
         </div>
       )}
@@ -180,7 +186,7 @@ export const E1RMChart: React.FC = () => {
         exercises={exercises || []}
         selectedExerciseId={currentExId}
         onSelectExercise={(ex) => setSelectedExerciseId(ex.id)}
-        title="Выбор упражнения для графиков e1RM"
+        title={isEn ? 'Select exercise for e1RM chart' : 'Выбор упражнения для графиков e1RM'}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, ArrowDownRight, Minus, AlertTriangle } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -19,6 +20,9 @@ export const AutoregBadge: React.FC<AutoregBadgeProps> = ({
   deloadWarning = false,
   className,
 }) => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+
   if (recommendedWeight === null || recommendedWeight === undefined || deltaRpe === null || deltaRpe === undefined) {
     return null;
   }
@@ -49,26 +53,25 @@ export const AutoregBadge: React.FC<AutoregBadgeProps> = ({
         {isSame && <Minus className="w-4 h-4 text-slate-400 shrink-0" />}
 
         <span>
-          {isUp && `+${weightDiff} кг`}
-          {isDown && `${weightDiff} кг`}
-          {isSame && 'Без изменений'}
+          {isUp && `+${weightDiff} ${isEn ? 'kg' : 'кг'}`}
+          {isDown && `${weightDiff} ${isEn ? 'kg' : 'кг'}`}
+          {isSame && (isEn ? 'No change' : 'Без изменений')}
           {' → '}
-          <span className="text-white underline">{recommendedWeight} кг</span>
+          <span className="text-white underline">{recommendedWeight} {isEn ? 'kg' : 'кг'}</span>
         </span>
       </div>
 
       <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-2">
         <span>ΔRPE: {deltaRpe > 0 ? `+${deltaRpe}` : deltaRpe}</span>
-        {e1rm && <span>• e1RM: {e1rm} кг</span>}
+        {e1rm && <span>• e1RM: {e1rm} {isEn ? 'kg' : 'кг'}</span>}
       </div>
 
       {deloadWarning && (
         <div className="flex items-center gap-1 text-[10px] text-amber-400 font-semibold mt-1">
           <AlertTriangle className="w-3 h-3" />
-          <span>Рекомендован Deload</span>
+          <span>{isEn ? 'Deload Recommended' : 'Рекомендован Deload'}</span>
         </div>
       )}
     </div>
   );
 };
-

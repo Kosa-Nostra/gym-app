@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Clock, Flame, Weight, AlertTriangle, AlertCircle, Trash2, Dumbbell } from 'lucide-react';
 import { useSessionStore } from '../../stores/sessionStore';
 import type { CompleteSetData, SessionSet } from '../../types';
@@ -8,6 +9,8 @@ import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
 export const WorkoutScreen: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const navigate = useNavigate();
   const {
     activeSession,
@@ -40,8 +43,8 @@ export const WorkoutScreen: React.FC = () => {
   if (!activeSession || activeSession.is_completed) {
     return (
       <div className="text-center py-12 space-y-4">
-        <p className="text-slate-400">Нет активной тренировочной сессии</p>
-        <Button onClick={() => navigate('/')}>На главную</Button>
+        <p className="text-slate-400">{t('workout.noActiveSession')}</p>
+        <Button onClick={() => navigate('/')}>{isEn ? 'Home' : 'На главную'}</Button>
       </div>
     );
   }
@@ -96,7 +99,7 @@ export const WorkoutScreen: React.FC = () => {
         ? typeof detail === 'string'
           ? detail
           : JSON.stringify(detail)
-        : 'Не удалось завершить тренировку. Попробуйте снова.';
+        : (isEn ? 'Failed to finish workout. Please try again.' : 'Не удалось завершить тренировку. Попробуйте снова.');
       setFinishError(msg);
     }
   };
@@ -107,10 +110,10 @@ export const WorkoutScreen: React.FC = () => {
       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl">
         <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
           <div>
-            <h2 className="text-lg font-black text-white">Тренировочная сессия</h2>
+            <h2 className="text-lg font-black text-white">{isEn ? 'Workout Session' : 'Тренировочная сессия'}</h2>
             <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
               <Clock className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Длительность: </span>
+              <span>{isEn ? 'Duration: ' : 'Длительность: '}</span>
               <strong className="text-slate-200 tabular-nums">{formatElapsed(elapsedSeconds)}</strong>
             </div>
           </div>
@@ -123,10 +126,10 @@ export const WorkoutScreen: React.FC = () => {
               className="rounded-xl"
             >
               <CheckCircle2 className="w-4 h-4 mr-1.5" />
-              Завершить
+              {isEn ? 'Finish' : 'Завершить'}
             </Button>
             <button
-              title="Сбросить сессию (если что-то пошло не так)"
+              title={isEn ? 'Reset session' : 'Сбросить сессию (если что-то пошло не так)'}
               onClick={() => { clearSession(); navigate('/'); }}
               className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors"
             >
@@ -142,9 +145,9 @@ export const WorkoutScreen: React.FC = () => {
               <Weight className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[10px] uppercase font-bold text-slate-400">Тоннаж</div>
+              <div className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'Tonnage' : 'Тоннаж'}</div>
               <div className="text-sm font-black text-white">
-                {activeSession.total_tonnage} <span className="text-xs text-slate-400 font-normal">кг</span>
+                {activeSession.total_tonnage} <span className="text-xs text-slate-400 font-normal">{isEn ? 'kg' : 'кг'}</span>
               </div>
             </div>
           </div>
@@ -157,7 +160,7 @@ export const WorkoutScreen: React.FC = () => {
               <div className="text-[10px] uppercase font-bold text-slate-400">Hard Sets</div>
               <div className="text-sm font-black text-white">
                 {activeSession.hard_sets_count}{' '}
-                <span className="text-xs text-slate-400 font-normal">подходов</span>
+                <span className="text-xs text-slate-400 font-normal">{isEn ? 'sets' : 'подходов'}</span>
               </div>
             </div>
           </div>
@@ -166,7 +169,7 @@ export const WorkoutScreen: React.FC = () => {
         {/* Уведомление авторегуляции / делода */}
         {lastAutoregResult && (
           <div className="mt-3 p-3 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 text-xs text-indigo-200">
-            <div className="font-semibold text-white mb-0.5">Отклик авторегуляции:</div>
+            <div className="font-semibold text-white mb-0.5">{isEn ? 'Autoregulation Feedback:' : 'Отклик авторегуляции:'}</div>
             <div>{lastAutoregResult.feedback_message}</div>
           </div>
         )}
@@ -174,7 +177,7 @@ export const WorkoutScreen: React.FC = () => {
         {lastAutoregResult?.deload_warning && (
           <div className="mt-2 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>Внимание: Обнаружено накопление усталости. Рекомендуется запланировать разгрузку (Deload)!</span>
+            <span>{isEn ? 'Warning: Fatigue accumulation detected. A Deload week is recommended!' : 'Внимание: Обнаружено накопление усталости. Рекомендуется запланировать разгрузку (Deload)!'}</span>
           </div>
         )}
       </div>
@@ -187,17 +190,19 @@ export const WorkoutScreen: React.FC = () => {
               <Dumbbell className="w-6 h-6 text-indigo-400" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">В тренировке пока нет упражнений</h3>
+              <h3 className="text-base font-bold text-white">{isEn ? 'No exercises in this workout yet' : 'В тренировке пока нет упражнений'}</h3>
               <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
-                Эта тренировка была запущена без привязки к тренировочному дню. Вы можете выбрать готовую программу с упражнениями или завершить сессию.
+                {isEn
+                  ? 'This workout was started without a preset day. You can select a program or finish the session.'
+                  : 'Эта тренировка была запущена без привязки к тренировочному дню. Вы можете выбрать готовую программу с упражнениями или завершить сессию.'}
               </p>
             </div>
             <div className="flex justify-center gap-3 pt-2">
               <Button size="sm" onClick={() => navigate('/programs')}>
-                Выбрать программу
+                {isEn ? 'Select Program' : 'Выбрать программу'}
               </Button>
               <Button size="sm" variant="outline" onClick={() => setIsFinishModalOpen(true)}>
-                Завершить сессию
+                {isEn ? 'Finish Session' : 'Завершить сессию'}
               </Button>
             </div>
           </div>
@@ -218,12 +223,12 @@ export const WorkoutScreen: React.FC = () => {
       <Modal
         isOpen={isFinishModalOpen}
         onClose={() => setIsFinishModalOpen(false)}
-        title="Завершение тренировки"
+        title={isEn ? 'Finish Workout' : 'Завершение тренировки'}
       >
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-              Оценка готовности / самочувствия (1–10)
+              {isEn ? 'Readiness / Well-being rating (1–10)' : 'Оценка готовности / самочувствия (1–10)'}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -239,20 +244,20 @@ export const WorkoutScreen: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between text-[10px] text-slate-500 mt-1">
-              <span>1 - Полное истощение</span>
-              <span>10 - Отличное</span>
+              <span>{isEn ? '1 - Exhausted' : '1 - Полное истощение'}</span>
+              <span>{isEn ? '10 - Excellent' : '10 - Отличное'}</span>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Заметки к тренировке
+              {isEn ? 'Workout Notes' : 'Заметки к тренировке'}
             </label>
             <textarea
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Как прошла тренировка? Самочувствие, сон, питание..."
+              placeholder={isEn ? 'How did the workout feel? Sleep, nutrition...' : 'Как прошла тренировка? Самочувствие, сон, питание...'}
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
             />
           </div>
@@ -273,7 +278,7 @@ export const WorkoutScreen: React.FC = () => {
                   }}
                   className="text-[11px] font-semibold text-rose-300 hover:text-white underline cursor-pointer"
                 >
-                  Сбросить сессию и вернуться на главную
+                  {isEn ? 'Reset session and return home' : 'Сбросить сессию и вернуться на главную'}
                 </button>
               </div>
             </div>
@@ -285,7 +290,7 @@ export const WorkoutScreen: React.FC = () => {
               fullWidth
               onClick={() => { setIsFinishModalOpen(false); setFinishError(null); }}
             >
-              Отмена
+              {isEn ? 'Cancel' : 'Отмена'}
             </Button>
             <Button
               variant="success"
@@ -293,7 +298,7 @@ export const WorkoutScreen: React.FC = () => {
               isLoading={isLoading}
               onClick={handleFinish}
             >
-              Подтвердить и сохранить
+              {isEn ? 'Confirm and Save' : 'Подтвердить и сохранить'}
             </Button>
           </div>
         </div>
@@ -301,4 +306,3 @@ export const WorkoutScreen: React.FC = () => {
     </div>
   );
 };
-

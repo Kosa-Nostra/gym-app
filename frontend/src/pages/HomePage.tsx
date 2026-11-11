@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Play, Dumbbell, Calendar, Flame, Activity, ShieldCheck, AlertTriangle, ChevronRight } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { useSessionStore } from '../stores/sessionStore';
@@ -10,6 +11,7 @@ import { Badge } from '../components/ui/Badge';
 import { WorkoutHistoryModal } from '../components/workout/WorkoutHistoryModal';
 
 export const HomePage: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { activeSession, clearSession, startSession } = useSessionStore();
@@ -50,10 +52,10 @@ export const HomePage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-black text-white tracking-tight">
-            Привет, {user?.full_name?.split(' ')[0] || 'Атлет'}! 👋
+            {t('home.welcome', { name: user?.full_name?.split(' ')[0] || (i18n.language.startsWith('en') ? 'Athlete' : 'Атлет') })} 👋
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Готовы к сегодняшней тренировке? Авторегуляция активна.
+            {t('home.readySubtitle', 'Готовы к сегодняшней тренировке? Авторегуляция активна.')}
           </p>
         </div>
 
@@ -63,10 +65,10 @@ export const HomePage: React.FC = () => {
             type="button"
             onClick={() => setIsHistoryOpen(true)}
             className="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/60 text-xs font-bold text-slate-100 flex items-center gap-2 transition shadow-lg group cursor-pointer active:scale-95"
-            title="Открыть календарь и историю тренировок"
+            title={t('home.history', 'История')}
           >
             <Calendar className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
-            <span>История</span>
+            <span>{t('home.history', 'История')}</span>
             {totalSessions > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400 text-slate-950 font-black">
                 {totalSessions}
@@ -76,9 +78,9 @@ export const HomePage: React.FC = () => {
 
           <div className="text-right hidden sm:block">
             <Badge variant="primary" size="sm">
-              Прогрессия: {user?.sensitivity_k ?? 0.03}
+              {t('home.progression', { value: user?.sensitivity_k ?? 0.03 })}
             </Badge>
-            <div className="text-[10px] text-slate-500 mt-1">Шаг: {user?.weight_step ?? 2.5} кг</div>
+            <div className="text-[10px] text-slate-500 mt-1">{t('home.step', { value: user?.weight_step ?? 2.5 })}</div>
           </div>
         </div>
       </div>
@@ -88,7 +90,7 @@ export const HomePage: React.FC = () => {
         <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div className="text-xs space-y-1">
-            <h4 className="font-bold text-amber-300">Рекомендуется Deload-неделя</h4>
+            <h4 className="font-bold text-amber-300">{t('home.deloadTitle', 'Рекомендуется Deload-неделя')}</h4>
             <p className="text-amber-200/90 leading-relaxed">{fatigue.recommendation}</p>
           </div>
         </div>
@@ -101,19 +103,19 @@ export const HomePage: React.FC = () => {
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                Тренировка в процессе
+                {t('home.workoutInProgress', 'Тренировка в процессе')}
               </span>
             </div>
             <Badge variant="slate" size="sm">
-              {activeSession.sets.filter((s) => s.is_completed).length} / {activeSession.sets.length} сетов
+              {activeSession.sets.filter((s) => s.is_completed).length} / {activeSession.sets.length} {t('workout.sets', 'сетов')}
             </Badge>
           </div>
 
           <div>
-            <h3 className="text-lg font-black text-white">Активная тренировочная сессия</h3>
+            <h3 className="text-lg font-black text-white">{t('home.activeSessionTitle', 'Активная тренировочная сессия')}</h3>
             <p className="text-xs text-slate-400 mt-1">
-              Тоннаж: <strong className="text-slate-200">{activeSession.total_tonnage} кг</strong> •
-              Hard Sets: <strong className="text-amber-400">{activeSession.hard_sets_count}</strong>
+              {t('home.tonnage', { value: activeSession.total_tonnage })} •
+              {' '}{t('home.hardSets', { count: activeSession.hard_sets_count })}
             </p>
           </div>
 
@@ -123,14 +125,14 @@ export const HomePage: React.FC = () => {
             onClick={() => navigate(`/workout/${activeSession.id}`)}
           >
             <Play className="w-4 h-4 mr-2 fill-current" />
-            Продолжить тренировку
+            {t('home.continueWorkout', 'Продолжить тренировку')}
           </Button>
         </Card>
       ) : activeProgram ? (
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">
-              Текущая программа
+              {t('home.currentProgram', 'Текущая программа')}
             </span>
             <Badge variant="primary" size="sm">
               {activeProgram.periodization.toUpperCase()}
@@ -148,7 +150,7 @@ export const HomePage: React.FC = () => {
 
           {activeProgram.workouts && activeProgram.workouts.length > 0 && (
             <div className="text-xs text-slate-300 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400">Тренировочный день:</span>
+              <span className="text-slate-400">{t('home.workoutDay', 'Тренировочный день:')}</span>
               <strong className="text-indigo-300 font-semibold">{activeProgram.workouts[0].title}</strong>
             </div>
           )}
@@ -168,26 +170,26 @@ export const HomePage: React.FC = () => {
             >
               <Play className="w-4 h-4 mr-2 fill-current" />
               {activeProgram.workouts && activeProgram.workouts.length > 0
-                ? `Начать: ${activeProgram.workouts[0].title}`
-                : 'Начать тренировку'}
+                ? `${t('home.start', { title: activeProgram.workouts[0].title })}`
+                : t('home.startWorkout', 'Начать тренировку')}
             </Button>
             <Button
               variant="secondary"
               onClick={() => navigate(`/programs/${activeProgram.id}`)}
             >
-              Детали
+              {t('home.details', 'Детали')}
             </Button>
           </div>
         </Card>
       ) : (
         <Card className="p-6 text-center space-y-3">
           <Dumbbell className="w-10 h-10 text-indigo-400 mx-auto" />
-          <h3 className="text-sm font-bold text-white">Нет активной программы</h3>
+          <h3 className="text-sm font-bold text-white">{t('home.noActiveProgram', 'Нет активной программы')}</h3>
           <p className="text-xs text-slate-400 max-w-xs mx-auto">
-            Создайте программу тренировок для индивидуального расчёта нагрузок
+            {t('home.noProgramDesc', 'Создайте программу тренировок для индивидуального расчёта нагрузок')}
           </p>
           <Button size="sm" onClick={() => navigate('/programs/new')}>
-            Создать программу
+            {t('home.createProgram', 'Создать программу')}
           </Button>
         </Card>
       )}
@@ -202,8 +204,8 @@ export const HomePage: React.FC = () => {
           <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
             <Activity className="w-4 h-4" />
           </div>
-          <div className="text-xs font-bold text-white">Прогрессия e1RM</div>
-          <p className="text-[10px] text-slate-400">Графики силы по упражнениям</p>
+          <div className="text-xs font-bold text-white">{t('home.e1rmProgress', 'Прогрессия e1RM')}</div>
+          <p className="text-[10px] text-slate-400">{t('home.e1rmDesc', 'Графики силы по упражнениям')}</p>
         </Card>
 
         <Card
@@ -214,22 +216,22 @@ export const HomePage: React.FC = () => {
           <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
             <Flame className="w-4 h-4" />
           </div>
-          <div className="text-xs font-bold text-white">Недельный объём</div>
-          <p className="text-[10px] text-slate-400">Баланс Hard Sets по группам</p>
+          <div className="text-xs font-bold text-white">{t('home.weeklyVolume', 'Недельный объём')}</div>
+          <p className="text-[10px] text-slate-400">{t('home.weeklyVolumeDesc', 'Баланс Hard Sets по группам')}</p>
         </Card>
       </div>
 
       {/* История последних сессий */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white">Недавние тренировки</h3>
+          <h3 className="text-sm font-bold text-white">{t('home.recentWorkouts', 'Недавние тренировки')}</h3>
           <button
             type="button"
             onClick={() => setIsHistoryOpen(true)}
             className="text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 rounded-xl flex items-center gap-1 transition cursor-pointer"
-            title="Открыть календарь и список всех тренировок"
+            title={t('home.history', 'Открыть календарь и список всех тренировок')}
           >
-            <span>Всего: {totalSessions}</span>
+            <span>{t('home.total', { count: totalSessions })}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -249,7 +251,7 @@ export const HomePage: React.FC = () => {
                   </div>
                   <div>
                     <div className="font-bold text-white group-hover:text-amber-300 transition-colors">
-                      {new Date(sess.start_time).toLocaleDateString('ru-RU', {
+                      {new Date(sess.start_time).toLocaleDateString(i18n.language.startsWith('en') ? 'en-US' : 'ru-RU', {
                         weekday: 'short',
                         month: 'short',
                         day: 'numeric',
@@ -258,15 +260,15 @@ export const HomePage: React.FC = () => {
                       })}
                     </div>
                     <div className="text-[11px] text-slate-400">
-                      Тоннаж: {sess.total_tonnage} кг • {sess.hard_sets_count} hard sets
-                      {sess.readiness_score ? ` • Готовность: ${sess.readiness_score}/10` : ''}
+                      {t('home.tonnage', { value: sess.total_tonnage })} • {t('home.hardSets', { count: sess.hard_sets_count })}
+                      {sess.readiness_score ? ` • ${t('home.readiness', { score: sess.readiness_score })}` : ''}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Badge variant={sess.is_completed ? 'success' : 'slate'} size="sm">
-                    {sess.is_completed ? 'Завершена' : 'В процессе'}
+                    {sess.is_completed ? t('home.completed', 'Завершена') : t('home.inProgress', 'В процессе')}
                   </Badge>
                   <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
                 </div>
@@ -279,13 +281,13 @@ export const HomePage: React.FC = () => {
                 onClick={() => setIsHistoryOpen(true)}
                 className="w-full mt-1 py-2.5 px-3 rounded-2xl bg-slate-900/60 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 text-xs text-slate-300 hover:text-white font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
-                <span>Показать все тренировки ({totalSessions})</span>
+                <span>{t('home.showAllWorkouts', { count: totalSessions })}</span>
                 <ChevronRight className="w-3.5 h-3.5 text-amber-400" />
               </button>
             )}
           </div>
         ) : (
-          <p className="text-xs text-slate-500 text-center py-4">Пока нет завершённых тренировок</p>
+          <p className="text-xs text-slate-500 text-center py-4">{t('home.noCompletedWorkouts', 'Пока нет завершённых тренировок')}</p>
         )}
       </div>
 

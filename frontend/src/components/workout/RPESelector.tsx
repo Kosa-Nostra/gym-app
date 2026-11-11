@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 
 interface RPESelectorProps {
@@ -7,28 +8,31 @@ interface RPESelectorProps {
   disabled?: boolean;
 }
 
-const RPE_OPTIONS = [
-  { rpe: 6.5, rir: '3-4 в запасе', desc: 'Умеренно легко' },
-  { rpe: 7.0, rir: '3 в запасе', desc: 'Уверенная скорость' },
-  { rpe: 7.5, rir: '2-3 в запасе', desc: 'Хороший запас' },
-  { rpe: 8.0, rir: '2 в запасе', desc: 'Стандартный рабочий' },
-  { rpe: 8.5, rir: '1-2 в запасе', desc: 'Ощутимое усилие' },
-  { rpe: 9.0, rir: '1 в запасе', desc: 'Тяжёлый подход' },
-  { rpe: 9.5, rir: '0-1 в запасе', desc: 'Почти отказ' },
-  { rpe: 10.0, rir: '0 в запасе (отказ)', desc: 'Полный мышечный отказ' },
-];
-
 export const RPESelector: React.FC<RPESelectorProps> = ({
   value,
   onChange,
   disabled = false,
 }) => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+
+  const RPE_OPTIONS = [
+    { rpe: 6.5, rir: isEn ? '3-4 in reserve' : '3-4 в запасе' },
+    { rpe: 7.0, rir: isEn ? '3 in reserve' : '3 в запасе' },
+    { rpe: 7.5, rir: isEn ? '2-3 in reserve' : '2-3 в запасе' },
+    { rpe: 8.0, rir: isEn ? '2 in reserve' : '2 в запасе' },
+    { rpe: 8.5, rir: isEn ? '1-2 in reserve' : '1-2 в запасе' },
+    { rpe: 9.0, rir: isEn ? '1 in reserve' : '1 в запасе' },
+    { rpe: 9.5, rir: isEn ? '0-1 in reserve' : '0-1 в запасе' },
+    { rpe: 10.0, rir: isEn ? '0 in reserve (failure)' : '0 в запасе (отказ)' },
+  ];
+
   return (
     <div className="w-full space-y-2">
       <div className="flex items-center justify-between text-xs text-slate-400">
-        <span className="font-semibold uppercase tracking-wider">Шкала RPE</span>
+        <span className="font-semibold uppercase tracking-wider">{isEn ? 'RPE Scale' : 'Шкала RPE'}</span>
         <span className="text-indigo-400 font-bold">
-          {RPE_OPTIONS.find((o) => o.rpe === value)?.rir || 'Выберите RPE'}
+          {RPE_OPTIONS.find((o) => o.rpe === value)?.rir || (isEn ? 'Select RPE' : 'Выберите RPE')}
         </span>
       </div>
 
@@ -59,4 +63,3 @@ export const RPESelector: React.FC<RPESelectorProps> = ({
     </div>
   );
 };
-

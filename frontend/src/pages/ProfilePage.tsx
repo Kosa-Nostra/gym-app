@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { User, Settings, LogOut, Check, Sliders, Shield } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
@@ -8,6 +9,7 @@ import { Input } from '../components/ui/Input';
 import { Badge } from '../components/ui/Badge';
 
 export const ProfilePage: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, logout, updateSettings } = useAuthStore();
 
@@ -43,9 +45,9 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-white tracking-tight">Профиль атлета</h2>
+        <h2 className="text-xl font-black text-white tracking-tight">{t('profile.profileTitle')}</h2>
         <p className="text-xs text-slate-400 mt-1">
-          Управление учётной записью и математическими коэффициентами авторегуляции
+          {t('profile.profileSubtitle')}
         </p>
       </div>
 
@@ -69,7 +71,7 @@ export const ProfilePage: React.FC = () => {
             <p className="text-xs text-slate-400">{user?.email}</p>
             {user?.oauth_provider && (
               <span className="inline-flex items-center gap-1 mt-1 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-indigo-300 border border-indigo-500/30">
-                Google Аккаунт
+                {t('profile.authViaGoogle')}
               </span>
             )}
           </div>
@@ -84,11 +86,11 @@ export const ProfilePage: React.FC = () => {
       <form onSubmit={handleSave} className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
           <Sliders className="w-4 h-4 text-indigo-400" />
-          <h3 className="text-sm font-bold text-white">Параметры алгоритма авторегуляции</h3>
+          <h3 className="text-sm font-bold text-white">{t('profile.algorithmParams')}</h3>
         </div>
 
         <Input
-          label="Имя / ФИО"
+          label={t('profile.fullName')}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           required
@@ -97,38 +99,38 @@ export const ProfilePage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Скорость прогрессии
+              {t('profile.progressionRate')}
             </label>
             <select
               value={sensitivityK}
               onChange={(e) => setSensitivityK(Number(e.target.value))}
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
             >
-              <option value={0.025}>0.025 — Опытные атлеты (плавные шаги)</option>
-              <option value={0.030}>0.030 — Стандартный режим (рекомендовано)</option>
-              <option value={0.040}>0.040 — Средний уровень</option>
-              <option value={0.050}>0.050 — Новички (быстрая адаптация)</option>
+              <option value={0.025}>{t('profile.advancedAthlete')}</option>
+              <option value={0.030}>{t('profile.standardAthlete')}</option>
+              <option value={0.040}>{t('profile.intermediateAthlete')}</option>
+              <option value={0.050}>{t('profile.fastProgression')}</option>
             </select>
             <p className="text-[10px] text-slate-500 mt-1">
-              Чем выше — тем быстрее меняется нагрузка в ответ на отклонение от плана
+              {t('profile.progressionRateHelp')}
             </p>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Минимальный шаг блинов (кг)
+              {t('profile.weightStepTitle')}
             </label>
             <select
               value={weightStep}
               onChange={(e) => setWeightStep(Number(e.target.value))}
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
             >
-              <option value={1.25}>1.25 кг (с микродисками)</option>
-              <option value={2.50}>2.50 кг (стандартные диски 1.25 кг × 2)</option>
-              <option value={5.00}>5.00 кг (диски 2.5 кг × 2)</option>
+              <option value={1.25}>{t('profile.stepMicro')}</option>
+              <option value={2.50}>{t('profile.stepStandard')}</option>
+              <option value={5.00}>{t('profile.stepHeavy')}</option>
             </select>
             <p className="text-[10px] text-slate-500 mt-1">
-              Вес округляется под реальные блины в вашем спортзале
+              {t('profile.weightRoundHelp')}
             </p>
           </div>
         </div>
@@ -144,15 +146,15 @@ export const ProfilePage: React.FC = () => {
             {isSaved ? (
               <span className="flex items-center gap-1.5 text-emerald-200">
                 <Check className="w-4 h-4" />
-                Сохранено!
+                {t('profile.saved')}
               </span>
             ) : (
-              'Сохранить изменения'
+              t('profile.saveChanges')
             )}
           </Button>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">Язык:</span>
+            <span className="text-xs text-slate-400">{t('profile.language')}:</span>
             <LanguageSwitcher />
           </div>
         </div>
@@ -161,8 +163,8 @@ export const ProfilePage: React.FC = () => {
       {/* Выход из системы */}
       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex items-center justify-between">
         <div>
-          <h4 className="text-xs font-bold text-white">Сессия пользователя</h4>
-          <p className="text-[10px] text-slate-500">Завершить текущую сессию на этом устройстве</p>
+          <h4 className="text-xs font-bold text-white">{t('profile.userSession')}</h4>
+          <p className="text-[10px] text-slate-500">{t('profile.logoutHelp')}</p>
         </div>
 
         <Button
@@ -172,7 +174,7 @@ export const ProfilePage: React.FC = () => {
           className="rounded-xl"
         >
           <LogOut className="w-3.5 h-3.5 mr-1.5" />
-          Выйти
+          {t('auth.logout')}
         </Button>
       </div>
     </div>

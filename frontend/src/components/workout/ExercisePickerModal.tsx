@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, X, Check, Dumbbell, Filter, RotateCcw, Clock, Flame, ChevronDown, ChevronUp } from 'lucide-react';
 import type { Exercise, ExerciseStatsItem } from '../../types';
 import { Button } from '../ui/Button';
@@ -7,10 +8,10 @@ import { ExerciseHistoryModal } from './ExerciseHistoryModal';
 import {
   EQUIPMENT_OPTIONS,
   MUSCLE_OPTIONS,
-  MUSCLE_LABELS,
   matchExerciseMuscle,
   getExerciseEquipment,
   getEquipmentLabel,
+  getMuscleLabel,
   type EquipmentType,
 } from '../../utils/exerciseEquipment';
 
@@ -29,8 +30,12 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
   exercises,
   selectedExerciseId,
   onSelectExercise,
-  title = 'Выбор упражнения',
+  title,
 }) => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+  const modalTitle = title || t('exercisePicker.catalogTitle');
+
   const [search, setSearch] = useState('');
   const [selectedMuscle, setSelectedMuscle] = useState<string>('all');
   const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType>('all');
@@ -69,7 +74,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
         const query = search.trim().toLowerCase();
         const matchesName = ex.name.toLowerCase().includes(query);
         const matchesDesc = ex.description ? ex.description.toLowerCase().includes(query) : false;
-        const matchesMuscleName = (MUSCLE_LABELS[ex.primary_muscle] || '').toLowerCase().includes(query);
+        const matchesMuscleName = (getMuscleLabel(ex.primary_muscle, i18n.language) || '').toLowerCase().includes(query);
         if (!matchesName && !matchesDesc && !matchesMuscleName) return false;
       }
 
@@ -86,7 +91,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
 
       return true;
     });
-  }, [exercises, search, selectedMuscle, selectedEquipment]);
+  }, [exercises, search, selectedMuscle, selectedEquipment, i18n.language]);
 
   if (!isOpen) return null;
 
@@ -106,6 +111,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
   const activeMuscleObj = MUSCLE_OPTIONS.find((m) => m.id === selectedMuscle);
 
   const formatTimesDone = (count: number) => {
+    if (isEn) return `${count} times`;
     if (count % 10 === 1 && count % 100 !== 11) return `${count} раз`;
     if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) return `${count} раза`;
     return `${count} раз`;
@@ -125,9 +131,9 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                 <Dumbbell className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white tracking-tight">{title}</h3>
+                <h3 className="text-base font-bold text-white tracking-tight">{modalTitle}</h3>
                 <p className="text-[11px] text-slate-400">
-                  Каталог упражнений со статистикой выполнений и историей подходов
+                  {isEn ? 'Exercise catalog with completion stats and set history' : 'Каталог упражнений со статистикой выполнений и историей подходов'}
                 </p>
               </div>
             </div>
@@ -135,7 +141,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
             <button
               onClick={onClose}
               className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
-              title="Закрыть"
+              title={t('exercisePicker.close')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -150,7 +156,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Поиск по названию (жим, присед, тяга, гантели...)"
+                placeholder={t('exercisePicker.searchPlaceholder')}
                 className="w-full pl-10 pr-9 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
                 autoFocus
               />
@@ -167,11 +173,12 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
             {/* Фильтр: Оснащение зала */}
             <div>
               <div className="text-[10px] uppercase font-bold text-slate-400 mb-1 flex items-center gap-1.5">
-                <span>Оснащение зала</span>
+                <span>{t('exercisePicker.equipmentFilter')}</span>
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                 {EQUIPMENT_OPTIONS.map((opt) => {
                   const isActive = selectedEquipment === opt.id;
+                  const label = getEquipmentLabel(opt.id, i18n.language);
                   return (
                     <button
                       key={opt.id}
@@ -183,7 +190,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                           : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850'
                       }`}
                     >
-                      <span>{opt.label}</span>
+                      <span>{label}</span>
                     </button>
                   );
                 })}
@@ -194,10 +201,10 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1.5">
-                  <span>Мышечная группа</span>
+                  <span>{t('exercisePicker.muscleFilter')}</span>
                   {selectedMuscle !== 'all' && activeMuscleObj && (
                     <span className="text-indigo-400 font-semibold normal-case">
-                      ({activeMuscleObj.labelEn} • {activeMuscleObj.labelRu})
+                      ({isEn ? activeMuscleObj.labelEn : activeMuscleObj.labelRu})
                     </span>
                   )}
                 </div>
@@ -207,7 +214,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                   onClick={() => setIsMuscleGridExpanded(!isMuscleGridExpanded)}
                   className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 font-medium cursor-pointer"
                 >
-                  <span>{isMuscleGridExpanded ? 'Свернуть' : 'Все 22 группы'}</span>
+                  <span>{isMuscleGridExpanded ? t('exercisePicker.collapse') : t('exercisePicker.all22Muscles')}</span>
                   {isMuscleGridExpanded ? (
                     <ChevronUp className="w-3.5 h-3.5" />
                   ) : (
@@ -221,6 +228,8 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-48 overflow-y-auto p-1 bg-slate-950/60 rounded-2xl border border-slate-800">
                   {MUSCLE_OPTIONS.map((opt) => {
                     const isActive = selectedMuscle === opt.id;
+                    const primaryLabel = isEn ? opt.labelEn : opt.labelRu;
+                    const secondaryLabel = isEn ? opt.labelRu : opt.labelEn;
                     return (
                       <button
                         key={opt.id}
@@ -236,10 +245,10 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                         }`}
                       >
                         <div className="font-bold truncate text-[11px] leading-tight">
-                          {opt.labelEn}
+                          {primaryLabel}
                         </div>
                         <div className={`text-[10px] truncate mt-0.5 ${isActive ? 'text-indigo-200' : 'text-slate-500'}`}>
-                          {opt.labelRu}
+                          {secondaryLabel}
                         </div>
                       </button>
                     );
@@ -249,6 +258,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                   {MUSCLE_OPTIONS.map((opt) => {
                     const isActive = selectedMuscle === opt.id;
+                    const primaryLabel = isEn ? opt.labelEn : opt.labelRu;
                     return (
                       <button
                         key={opt.id}
@@ -261,8 +271,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                         }`}
                         title={`${opt.labelEn} (${opt.labelRu})`}
                       >
-                        <span>{opt.labelEn}</span>
-                        <span className="text-[10px] opacity-70">({opt.labelRu})</span>
+                        <span>{primaryLabel}</span>
                       </button>
                     );
                   })}
@@ -273,7 +282,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
             {/* Статус фильтров и кнопка сброса */}
             <div className="flex items-center justify-between text-xs pt-0.5 text-slate-400">
               <span>
-                Найдено: <strong className="text-white">{filteredExercises.length}</strong> из {exercises.length}
+                {t('exercisePicker.foundCount', { count: filteredExercises.length, total: exercises.length })}
               </span>
 
               {hasActiveFilters && (
@@ -283,7 +292,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                   className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 font-medium cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>Сбросить фильтры</span>
+                  <span>{t('exercisePicker.resetFilters')}</span>
                 </button>
               )}
             </div>
@@ -295,17 +304,17 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
               <div className="text-center py-12 space-y-3">
                 <Filter className="w-8 h-8 text-slate-600 mx-auto" />
                 <p className="text-xs text-slate-400">
-                  Нет упражнений, соответствующих выбранным критериям поиска
+                  {t('exercisePicker.noExercisesFound')}
                 </p>
                 <Button size="sm" variant="outline" onClick={handleResetFilters}>
-                  Сбросить фильтры
+                  {t('exercisePicker.resetFilters')}
                 </Button>
               </div>
             ) : (
               filteredExercises.map((ex) => {
                 const isSelected = selectedExerciseId === ex.id;
                 const eqType = getExerciseEquipment(ex.name, ex.description);
-                const muscleName = MUSCLE_LABELS[ex.primary_muscle] || ex.primary_muscle;
+                const muscleName = getMuscleLabel(ex.primary_muscle, i18n.language);
                 const stat = stats[ex.id];
                 const sessionsDone = stat?.sessions_count || 0;
 
@@ -327,11 +336,11 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
 
                         {ex.is_compound ? (
                           <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-                            Базовое
+                            {t('exercisePicker.compound')}
                           </span>
                         ) : (
                           <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 font-semibold">
-                            Изоляция
+                            {t('exercisePicker.isolation')}
                           </span>
                         )}
 
@@ -339,16 +348,16 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                         {sessionsDone > 0 ? (
                           <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold flex items-center gap-1">
                             <Flame className="w-3 h-3 text-amber-400" />
-                            <span>Выполнено {formatTimesDone(sessionsDone)}</span>
+                            <span>{isEn ? `Done ${sessionsDone} times` : `Выполнено ${formatTimesDone(sessionsDone)}`}</span>
                             {stat?.max_weight && (
                               <span className="text-amber-300/80 font-bold ml-0.5">
-                                • Макс: {stat.max_weight} кг
+                                • {isEn ? 'Max' : 'Макс'}: {stat.max_weight} {isEn ? 'kg' : 'кг'}
                               </span>
                             )}
                           </span>
                         ) : (
                           <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-500 font-medium">
-                            Не выполнялось
+                            {t('exercisePicker.notPerformed')}
                           </span>
                         )}
                       </div>
@@ -361,14 +370,14 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
 
                       <div className="flex items-center gap-2 pt-0.5 text-[11px] flex-wrap">
                         <span className="text-slate-400 flex items-center gap-1">
-                          <span className="text-slate-500">Мышцы:</span>
+                          <span className="text-slate-500">{t('exercisePicker.musclesLabel')}:</span>
                           <strong className="text-slate-300 font-medium">{muscleName}</strong>
                         </span>
                         <span className="text-slate-600">•</span>
                         <span className="text-slate-400 flex items-center gap-1">
-                          <span className="text-slate-500">Снаряд:</span>
+                          <span className="text-slate-500">{t('exercisePicker.equipmentLabel')}:</span>
                           <strong className="text-slate-300 font-medium">
-                            {getEquipmentLabel(eqType)}
+                            {getEquipmentLabel(eqType, i18n.language)}
                           </strong>
                         </span>
                       </div>
@@ -383,10 +392,10 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                           setViewingHistoryExercise(ex);
                         }}
                         className="px-2.5 py-1.5 rounded-xl bg-slate-850 hover:bg-slate-800 text-slate-300 hover:text-indigo-300 border border-slate-800 transition-all text-xs font-medium flex items-center gap-1 cursor-pointer"
-                        title="Посмотреть все выполнения упражнения в прошлых тренировках"
+                        title={isEn ? 'View all performances in previous workouts' : 'Посмотреть все выполнения упражнения в прошлых тренировках'}
                       >
                         <Clock className="w-3.5 h-3.5 text-indigo-400" />
-                        <span>История</span>
+                        <span>{t('exercisePicker.history')}</span>
                       </button>
 
                       {isSelected ? (
@@ -398,7 +407,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                           type="button"
                           className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 group-hover:bg-indigo-600 group-hover:text-white transition-all text-xs font-semibold cursor-pointer"
                         >
-                          Выбрать
+                          {t('exercisePicker.select')}
                         </button>
                       )}
                     </div>
@@ -411,7 +420,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
           {/* Нижняя панель */}
           <div className="p-3 border-t border-slate-800 bg-slate-900 flex justify-end">
             <Button variant="outline" size="sm" onClick={onClose} className="rounded-xl">
-              Отмена
+              {t('exercisePicker.cancel')}
             </Button>
           </div>
         </div>

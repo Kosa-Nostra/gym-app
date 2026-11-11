@@ -1,29 +1,25 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Calendar, Layers, ChevronRight, Play, Edit3 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Plus, Calendar, Layers, ChevronRight, Edit3 } from 'lucide-react';
 import { usePrograms } from '../../hooks/useQueries';
-import { useSessionStore } from '../../stores/sessionStore';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
 export const ProgramList: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   const navigate = useNavigate();
   const { data: programs, isLoading } = usePrograms();
-  const { startSession } = useSessionStore();
-
-  const handleStartWorkout = async (workoutId: string) => {
-    const session = await startSession(workoutId);
-    navigate(`/workout/${session.id}`);
-  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-black text-white tracking-tight">Программы тренировок</h2>
+          <h2 className="text-xl font-black text-white tracking-tight">{t('programs.title')}</h2>
           <p className="text-xs text-slate-400 mt-1">
-            Планы периодизации (Linear, DUP, Block)
+            {isEn ? 'Periodization plans (Linear, DUP, Block)' : 'Планы периодизации (Linear, DUP, Block)'}
           </p>
         </div>
 
@@ -33,13 +29,13 @@ export const ProgramList: React.FC = () => {
           className="rounded-xl"
         >
           <Plus className="w-4 h-4 mr-1.5" />
-          Создать
+          {t('programs.create')}
         </Button>
       </div>
 
       {isLoading ? (
         <div className="text-center py-12 text-xs text-slate-500">
-          Загрузка программ...
+          {isEn ? 'Loading programs...' : 'Загрузка программ...'}
         </div>
       ) : programs && programs.length > 0 ? (
         <div className="space-y-3.5">
@@ -58,7 +54,7 @@ export const ProgramList: React.FC = () => {
                     </h3>
                     {program.is_active && (
                       <Badge variant="primary" size="sm">
-                        Активная
+                        {t('programs.active')}
                       </Badge>
                     )}
                   </div>
@@ -76,7 +72,7 @@ export const ProgramList: React.FC = () => {
                       navigate(`/programs/${program.id}/edit`);
                     }}
                     className="p-2 rounded-xl text-slate-500 hover:text-indigo-400 hover:bg-slate-800 transition cursor-pointer"
-                    title="Редактировать программу"
+                    title={isEn ? 'Edit program' : 'Редактировать программу'}
                   >
                     <Edit3 className="w-4 h-4" />
                   </button>
@@ -92,12 +88,12 @@ export const ProgramList: React.FC = () => {
                   </span>
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                    <span>{program.microcycles_count} микроциклов</span>
+                    <span>{program.microcycles_count} {isEn ? 'microcycles' : 'микроциклов'}</span>
                   </span>
                 </div>
 
                 <span className="text-[10px] text-slate-500">
-                  {new Date(program.created_at).toLocaleDateString('ru-RU')}
+                  {new Date(program.created_at).toLocaleDateString(isEn ? 'en-US' : 'ru-RU')}
                 </span>
               </div>
             </Card>
@@ -106,16 +102,18 @@ export const ProgramList: React.FC = () => {
       ) : (
         <div className="text-center py-16 px-4 rounded-3xl bg-slate-900 border border-dashed border-slate-800 space-y-3">
           <Calendar className="w-10 h-10 text-slate-600 mx-auto" />
-          <h3 className="text-sm font-bold text-slate-300">У вас пока нет созданных программ</h3>
+          <h3 className="text-sm font-bold text-slate-300">{t('programs.noPrograms')}</h3>
           <p className="text-xs text-slate-500 max-w-xs mx-auto">
-            Создайте программу тренировок с днями и упражнениями для запуска авторегуляции
+            {isEn
+              ? 'Create a training program with workout days and exercises to launch autoregulation'
+              : 'Создайте программу тренировок с днями и упражнениями для запуска авторегуляции'}
           </p>
           <Button
             size="sm"
             onClick={() => navigate('/programs/new')}
             className="mt-2"
           >
-            Создать первую программу
+            {t('programs.createFirst')}
           </Button>
         </div>
       )}
