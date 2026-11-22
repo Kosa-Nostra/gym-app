@@ -21,9 +21,16 @@ export const WorkoutPage: React.FC = () => {
   useEffect(() => {
     if (!sessionId || sessionId === 'new') return;
 
-    // Если это активная незавершенная сессия в store — ничего подгружать не нужно
+    // Если это активная незавершенная сессия в store — фоново синхронизируем с сервером
     if (activeSession?.id === sessionId && !activeSession.is_completed) {
       setCompletedSession(null);
+      sessionsApi.getById(sessionId)
+        .then((fresh) => {
+          if (!fresh.is_completed) {
+            useSessionStore.setState({ activeSession: fresh });
+          }
+        })
+        .catch(() => {});
       return;
     }
 

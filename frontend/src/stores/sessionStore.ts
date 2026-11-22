@@ -238,7 +238,12 @@ export const useSessionStore = create<SessionState>()(
           const updated = await sessionsApi.deleteSet(activeSession.id, setId);
           set({ activeSession: updated });
           return updated;
-        } catch (error) {
+        } catch (error: any) {
+          const status = error?.response?.status || error?.status;
+          if (status === 404) {
+            // Если на сервере элемента уже нет, оставляем удалённым
+            return get().activeSession!;
+          }
           set({ activeSession: prevSession });
           throw error;
         }
@@ -265,7 +270,12 @@ export const useSessionStore = create<SessionState>()(
           const updated = await sessionsApi.deleteExercise(activeSession.id, exerciseId);
           set({ activeSession: updated });
           return updated;
-        } catch (error) {
+        } catch (error: any) {
+          const status = error?.response?.status || error?.status;
+          if (status === 404) {
+            // Если на сервере упражнения уже нет, оставляем удалённым
+            return get().activeSession!;
+          }
           set({ activeSession: prevSession });
           throw error;
         }

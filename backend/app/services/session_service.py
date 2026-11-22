@@ -638,22 +638,22 @@ async def delete_set_from_session(
 
     target_set = next((s for s in session.sets if s.id == set_id), None)
     if not target_set:
-        raise HTTPException(status_code=404, detail="Подход не найден")
+        # Идемпотентно: если подход уже удален, возвращаем актуальное состояние
+        return await get_session(db, session.id, user_id)
 
-    # Удаляем подход из in-memory коллекции сессии и из БД
-    session.sets.remove(target_set)
+    # Удаляем подход из коллекции сессии и из БД
+    session.sets = [s for s in session.sets if s.id != set_id]
     await db.delete(target_set)
     await db.flush()
 
     # Пересчитываем нумерацию set_order для оставшихся подходов
-    remaining_sets = sorted(session.sets, key=lambda x: x.set_order)
-    for index, s in enumerate(remaining_sets, start=1):
+    for index, s in enumerate(sorted(session.sets, key=lambda x: x.set_order), start=1):
         s.set_order = index
 
     # Пересчитываем тоннаж и hard sets
     total_tonnage = 0.0
     hard_sets_count = 0
-    for s in remaining_sets:
+    for s in session.sets:
         if s.is_completed and s.fact_weight and s.fact_reps:
             total_tonnage += float(s.fact_weight) * s.fact_reps
             if is_hard_set(s.set_type, float(s.fact_rpe) if s.fact_rpe else None):
@@ -663,7 +663,6 @@ async def delete_set_from_session(
     session.hard_sets_count = hard_sets_count
 
     await db.commit()
-    db.expire_all()
     return await get_session(db, session.id, user_id)
 
 
@@ -690,24 +689,23 @@ async def delete_exercise_from_session(
 
     ex_sets = [s for s in session.sets if s.exercise_id == exercise_id]
     if not ex_sets:
-        raise HTTPException(status_code=404, detail="Упражнение не найдено в этой сессии")
+        # Идемпотентно: если упражнения уже нет в сессии, возвращаем актуальное состояние
+        return await get_session(db, session.id, user_id)
 
-    # Удаляем все подходы упражнения из in-memory коллекции и из БД
+    # Удаляем все подходы упражнения из коллекции и из БД
+    session.sets = [s for s in session.sets if s.exercise_id != exercise_id]
     for s in ex_sets:
-        if s in session.sets:
-            session.sets.remove(s)
         await db.delete(s)
     await db.flush()
 
     # Пересчитываем нумерацию set_order для оставшихся подходов
-    remaining_sets = sorted(session.sets, key=lambda x: x.set_order)
-    for index, s in enumerate(remaining_sets, start=1):
+    for index, s in enumerate(sorted(session.sets, key=lambda x: x.set_order), start=1):
         s.set_order = index
 
     # Пересчитываем суммарный тоннаж и hard sets
     total_tonnage = 0.0
     hard_sets_count = 0
-    for s in remaining_sets:
+    for s in session.sets:
         if s.is_completed and s.fact_weight and s.fact_reps:
             total_tonnage += float(s.fact_weight) * s.fact_reps
             if is_hard_set(s.set_type, float(s.fact_rpe) if s.fact_rpe else None):
@@ -717,6 +715,5 @@ async def delete_exercise_from_session(
     session.hard_sets_count = hard_sets_count
 
     await db.commit()
-    db.expire_all()
     return await get_session(db, session.id, user_id)
 
