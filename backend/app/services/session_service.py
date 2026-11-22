@@ -640,12 +640,13 @@ async def delete_set_from_session(
     if not target_set:
         raise HTTPException(status_code=404, detail="Подход не найден")
 
-    # Удаляем подход
+    # Удаляем подход из in-memory коллекции сессии и из БД
+    session.sets.remove(target_set)
     await db.delete(target_set)
     await db.flush()
 
     # Пересчитываем нумерацию set_order для оставшихся подходов
-    remaining_sets = sorted([s for s in session.sets if s.id != set_id], key=lambda x: x.set_order)
+    remaining_sets = sorted(session.sets, key=lambda x: x.set_order)
     for index, s in enumerate(remaining_sets, start=1):
         s.set_order = index
 
@@ -662,6 +663,7 @@ async def delete_set_from_session(
     session.hard_sets_count = hard_sets_count
 
     await db.commit()
+    db.expire_all()
     return await get_session(db, session.id, user_id)
 
 
@@ -690,13 +692,15 @@ async def delete_exercise_from_session(
     if not ex_sets:
         raise HTTPException(status_code=404, detail="Упражнение не найдено в этой сессии")
 
-    # Удаляем все подходы упражнения
+    # Удаляем все подходы упражнения из in-memory коллекции и из БД
     for s in ex_sets:
+        if s in session.sets:
+            session.sets.remove(s)
         await db.delete(s)
     await db.flush()
 
     # Пересчитываем нумерацию set_order для оставшихся подходов
-    remaining_sets = sorted([s for s in session.sets if s.exercise_id != exercise_id], key=lambda x: x.set_order)
+    remaining_sets = sorted(session.sets, key=lambda x: x.set_order)
     for index, s in enumerate(remaining_sets, start=1):
         s.set_order = index
 
@@ -713,5 +717,6 @@ async def delete_exercise_from_session(
     session.hard_sets_count = hard_sets_count
 
     await db.commit()
+    db.expire_all()
     return await get_session(db, session.id, user_id)
 

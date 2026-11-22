@@ -57,7 +57,7 @@ export const SetRow: React.FC<SetRowProps> = ({
         return (
           <div
             onClick={() => setIsCollapsed(false)}
-            className="p-2.5 px-3 rounded-2xl bg-slate-900/60 hover:bg-slate-900/90 border border-slate-800/80 hover:border-slate-700/80 transition flex items-center justify-between text-xs cursor-pointer select-none group shadow-sm"
+            className="p-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex items-center justify-between text-xs cursor-pointer select-none group shadow-sm"
             title={isEn ? 'Click to edit set data' : 'Нажмите, чтобы отредактировать данные сета'}
           >
             <div className="flex items-center gap-2">
@@ -92,7 +92,7 @@ export const SetRow: React.FC<SetRowProps> = ({
 
       // 2. Развернутое состояние завершенного подхода (режим редактирования вместо информации об авторегуляции)
       return (
-        <div className="p-3 sm:p-4 rounded-2xl border border-indigo-500/30 bg-slate-900/90 shadow-lg space-y-3">
+        <div className="p-3 sm:p-4 rounded-2xl border border-indigo-500/40 bg-slate-900 shadow-lg space-y-3">
           {/* Шапка развернутого сета */}
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
@@ -200,10 +200,10 @@ export const SetRow: React.FC<SetRowProps> = ({
     return (
       <div
         className={clsx(
-          'p-3 sm:p-4 rounded-2xl border transition-all duration-200 space-y-3',
+          'p-3 sm:p-4 rounded-2xl border transition-all duration-200 space-y-3 bg-slate-900',
           isActive
-            ? 'bg-slate-900 border-indigo-500/50 shadow-lg shadow-indigo-500/5'
-            : 'bg-slate-900/60 border-slate-800/80 opacity-90'
+            ? 'border-indigo-500/50 shadow-lg shadow-indigo-500/5'
+            : 'border-slate-800/80'
         )}
       >
         {/* Верхняя плашка с планом */}

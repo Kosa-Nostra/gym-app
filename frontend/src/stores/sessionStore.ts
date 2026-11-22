@@ -221,13 +221,25 @@ export const useSessionStore = create<SessionState>()(
         const { activeSession } = get();
         if (!activeSession) throw new Error('No active session');
 
-        set({ isLoading: true });
+        const prevSession = activeSession;
+        // Оптимистичное мгновенное удаление подхода из UI
+        const nextSets = activeSession.sets
+          .filter((s) => s.id !== setId)
+          .map((s, idx) => ({ ...s, set_order: idx + 1 }));
+
+        set({
+          activeSession: {
+            ...activeSession,
+            sets: nextSets,
+          },
+        });
+
         try {
           const updated = await sessionsApi.deleteSet(activeSession.id, setId);
-          set({ activeSession: updated, isLoading: false });
+          set({ activeSession: updated });
           return updated;
         } catch (error) {
-          set({ isLoading: false });
+          set({ activeSession: prevSession });
           throw error;
         }
       },
@@ -236,13 +248,25 @@ export const useSessionStore = create<SessionState>()(
         const { activeSession } = get();
         if (!activeSession) throw new Error('No active session');
 
-        set({ isLoading: true });
+        const prevSession = activeSession;
+        // Оптимистичное мгновенное удаление упражнения из UI
+        const nextSets = activeSession.sets
+          .filter((s) => s.exercise_id !== exerciseId)
+          .map((s, idx) => ({ ...s, set_order: idx + 1 }));
+
+        set({
+          activeSession: {
+            ...activeSession,
+            sets: nextSets,
+          },
+        });
+
         try {
           const updated = await sessionsApi.deleteExercise(activeSession.id, exerciseId);
-          set({ activeSession: updated, isLoading: false });
+          set({ activeSession: updated });
           return updated;
         } catch (error) {
-          set({ isLoading: false });
+          set({ activeSession: prevSession });
           throw error;
         }
       },
