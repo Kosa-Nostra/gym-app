@@ -118,4 +118,14 @@ export const sessionsApi = {
     );
     return data;
   },
+
+  deleteExercise: async (
+    sessionId: string,
+    exerciseId: string
+  ): Promise<WorkoutSession> => {
+    const { data } = await client.delete<WorkoutSession>(
+      `/sessions/${sessionId}/exercises/${exerciseId}`
+    );
+    return data;
+  },
 };

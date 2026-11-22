@@ -126,3 +126,15 @@ async def delete_set_from_session(
 ) -> SessionResponse:
     """Удалить подход из тренировочной сессии."""
     return await session_service.delete_set_from_session(db, session_id, set_id, user.id)
+
+
+@router.delete("/{session_id}/exercises/{exercise_id}", response_model=SessionResponse)
+async def delete_exercise_from_session(
+    session_id: str,
+    exercise_id: str,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """Удалить упражнение со всеми его подходами из тренировочной сессии."""
+    return await session_service.delete_exercise_from_session(db, session_id, exercise_id, user.id)
+

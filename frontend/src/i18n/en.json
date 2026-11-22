@@ -151,7 +151,11 @@
     "allSetsCompleted": "All {{count}} sets completed",
     "completedOf": "Completed {{completed}} of {{total}} sets",
     "addExerciseTitle": "Add Exercise to Workout",
-    "swapExerciseTitle": "Swap Exercise"
+    "swapExerciseTitle": "Swap Exercise",
+    "saveChanges": "Save Changes",
+    "deleteSet": "Delete Set",
+    "deleteExercise": "Delete Exercise",
+    "editing": "Editing"
   },
   "rpe": {
     "6": "4+ RIR",

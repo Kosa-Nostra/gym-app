@@ -33,6 +33,8 @@ export const WorkoutScreen: React.FC = () => {
     addExercise,
     addSetToExercise,
     swapExercise,
+    deleteExercise,
+    deleteSet,
     lastAutoregResult,
     isLoading,
   } = useSessionStore();
@@ -131,6 +133,22 @@ export const WorkoutScreen: React.FC = () => {
       setSwappingExerciseId(null);
     } catch (err: any) {
       console.error('Failed to swap exercise', err);
+    }
+  };
+
+  const handleDeleteExercise = async (exerciseId: string) => {
+    try {
+      await deleteExercise(exerciseId);
+    } catch (err: any) {
+      console.error('Failed to delete exercise', err);
+    }
+  };
+
+  const handleDeleteSet = async (setId: string) => {
+    try {
+      await deleteSet(setId);
+    } catch (err: any) {
+      console.error('Failed to delete set', err);
     }
   };
 
@@ -285,6 +303,8 @@ export const WorkoutScreen: React.FC = () => {
                 onCompleteSet={handleCompleteSet}
                 onAddSet={handleAddSet}
                 onSwapExercise={handleSwapExercise}
+                onDeleteExercise={handleDeleteExercise}
+                onDeleteSet={handleDeleteSet}
                 isLoading={isLoading}
               />
             ))}

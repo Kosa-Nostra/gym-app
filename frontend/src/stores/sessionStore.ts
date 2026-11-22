@@ -23,6 +23,7 @@ interface SessionState {
   addSetToExercise: (exerciseId: string, planWeight?: number, planReps?: number, planRpe?: number) => Promise<WorkoutSession>;
   swapExercise: (oldExerciseId: string, newExerciseId: string) => Promise<WorkoutSession>;
   deleteSet: (setId: string) => Promise<WorkoutSession>;
+  deleteExercise: (exerciseId: string) => Promise<WorkoutSession>;
   startRestTimer: (seconds: number) => void;
   tickRestTimer: () => void;
   stopRestTimer: () => void;
@@ -223,6 +224,21 @@ export const useSessionStore = create<SessionState>()(
         set({ isLoading: true });
         try {
           const updated = await sessionsApi.deleteSet(activeSession.id, setId);
+          set({ activeSession: updated, isLoading: false });
+          return updated;
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      deleteExercise: async (exerciseId: string) => {
+        const { activeSession } = get();
+        if (!activeSession) throw new Error('No active session');
+
+        set({ isLoading: true });
+        try {
+          const updated = await sessionsApi.deleteExercise(activeSession.id, exerciseId);
           set({ activeSession: updated, isLoading: false });
           return updated;
         } catch (error) {

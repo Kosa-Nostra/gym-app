@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import type { SessionSet, CompleteSetData } from '../../types';
 import { Badge } from '../ui/Badge';
 import { SetRow } from './SetRow';
+import { SwipeableRow } from '../ui/SwipeableRow';
 
 interface ExerciseCardProps {
   exerciseId: string;
@@ -13,6 +14,8 @@ interface ExerciseCardProps {
   onCompleteSet: (setId: string, data: CompleteSetData) => Promise<void>;
   onAddSet: (exerciseId: string) => Promise<void> | void;
   onSwapExercise: (exerciseId: string) => void;
+  onDeleteExercise?: (exerciseId: string) => Promise<void> | void;
+  onDeleteSet?: (setId: string) => Promise<void> | void;
   isLoading?: boolean;
 }
 
@@ -23,6 +26,8 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
   onCompleteSet,
   onAddSet,
   onSwapExercise,
+  onDeleteExercise,
+  onDeleteSet,
   isLoading = false,
 }) => {
   const { t, i18n } = useTranslation();
@@ -41,59 +46,57 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
     }
   }, [isAllCompleted]);
 
-  // Свернутое состояние карточки упражнения
-  if (isCollapsed) {
-    return (
-      <div className="bg-slate-900 border border-slate-800 hover:border-slate-700/80 rounded-3xl p-4 transition shadow-md">
-        <div
-          onClick={() => setIsCollapsed(false)}
-          className="flex items-center justify-between cursor-pointer select-none group"
-          title={isEn ? 'Click to expand exercise' : 'Нажмите, чтобы развернуть упражнение'}
-        >
-          <div className="flex items-center gap-3">
-            <div className={clsx(
-              "w-8 h-8 rounded-xl flex items-center justify-center font-bold",
-              isAllCompleted ? "bg-emerald-500/15 text-emerald-400" : "bg-slate-800 text-indigo-400"
-            )}>
-              <Dumbbell className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white leading-tight group-hover:text-indigo-300 transition-colors">
-                {exerciseName}
-              </h3>
-              <p className="text-[11px] text-emerald-400 font-medium">
-                {isAllCompleted
-                  ? (isEn
-                      ? `All ${sets.length} sets completed`
-                      : `Все ${sets.length} подходов выполнены`)
-                  : (isEn
-                      ? `Completed ${completedCount} of ${sets.length} sets`
-                      : `Выполнено ${completedCount} из ${sets.length} подходов`)}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {isAllCompleted ? (
-              <Badge variant="success" size="sm">
-                {isEn ? 'Completed' : 'Завершено'}
-              </Badge>
-            ) : (
-              <Badge variant="primary" size="sm">
-                {isEn ? 'In progress' : 'В процессе'}
-              </Badge>
+  const cardContent = isCollapsed ? (
+    // Свернутое состояние карточки упражнения
+    <div className="bg-slate-900 border border-slate-800 hover:border-slate-700/80 rounded-3xl p-4 transition shadow-md">
+      <div
+        onClick={() => setIsCollapsed(false)}
+        className="flex items-center justify-between cursor-pointer select-none group"
+        title={isEn ? 'Click to expand exercise' : 'Нажмите, чтобы развернуть упражнение'}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className={clsx(
+              'w-8 h-8 rounded-xl flex items-center justify-center font-bold',
+              isAllCompleted ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-indigo-400'
             )}
-            <div className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 group-hover:text-white flex items-center justify-center transition">
-              <ChevronDown className="w-4 h-4" />
-            </div>
+          >
+            <Dumbbell className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-white leading-tight group-hover:text-indigo-300 transition-colors">
+              {exerciseName}
+            </h3>
+            <p className="text-[11px] text-emerald-400 font-medium">
+              {isAllCompleted
+                ? isEn
+                  ? `All ${sets.length} sets completed`
+                  : `Все ${sets.length} подходов выполнены`
+                : isEn
+                ? `Completed ${completedCount} of ${sets.length} sets`
+                : `Выполнено ${completedCount} из ${sets.length} подходов`}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {isAllCompleted ? (
+            <Badge variant="success" size="sm">
+              {isEn ? 'Completed' : 'Завершено'}
+            </Badge>
+          ) : (
+            <Badge variant="primary" size="sm">
+              {isEn ? 'In progress' : 'В процессе'}
+            </Badge>
+          )}
+          <div className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 group-hover:text-white flex items-center justify-center transition">
+            <ChevronDown className="w-4 h-4" />
           </div>
         </div>
       </div>
-    );
-  }
-
-  // Развернутое состояние карточки упражнения
-  return (
+    </div>
+  ) : (
+    // Развернутое состояние карточки упражнения
     <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-md">
       <div
         onClick={() => setIsCollapsed(true)}
@@ -101,10 +104,12 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
         title={isEn ? 'Click to collapse exercise' : 'Нажмите, чтобы свернуть упражнение'}
       >
         <div className="flex items-center gap-2.5">
-          <div className={clsx(
-            "w-8 h-8 rounded-xl flex items-center justify-center",
-            isAllCompleted ? "bg-emerald-500/15 text-emerald-400" : "bg-slate-800 text-indigo-400"
-          )}>
+          <div
+            className={clsx(
+              'w-8 h-8 rounded-xl flex items-center justify-center',
+              isAllCompleted ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-indigo-400'
+            )}
+          >
             <Dumbbell className="w-4 h-4" />
           </div>
           <div>
@@ -148,6 +153,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
               set={set}
               isActive={isActive}
               onComplete={onCompleteSet}
+              onDeleteSet={onDeleteSet}
               isLoading={isLoading}
             />
           );
@@ -184,4 +190,20 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
       </div>
     </div>
   );
+
+  // Оборачиваем карточку упражнения в свайп влево для удаления с точкой остановки
+  if (onDeleteExercise) {
+    return (
+      <SwipeableRow
+        onDelete={() => onDeleteExercise(exerciseId)}
+        revealWidth={88}
+        roundedClass="rounded-3xl"
+        disabled={isLoading}
+      >
+        {cardContent}
+      </SwipeableRow>
+    );
+  }
+
+  return cardContent;
 };

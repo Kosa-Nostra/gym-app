@@ -151,7 +151,11 @@
     "allSetsCompleted": "Все {{count}} подходов выполнены",
     "completedOf": "Выполнено {{completed}} из {{total}} подходов",
     "addExerciseTitle": "Добавить упражнение в тренировку",
-    "swapExerciseTitle": "Заменить упражнение"
+    "swapExerciseTitle": "Заменить упражнение",
+    "saveChanges": "Сохранить изменения",
+    "deleteSet": "Удалить подход",
+    "deleteExercise": "Удалить упражнение",
+    "editing": "Редактирование"
   },
   "rpe": {
     "6": "4+ RIR",
