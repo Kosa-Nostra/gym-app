@@ -26,6 +26,7 @@ interface SessionState {
   deleteExercise: (exerciseId: string) => Promise<WorkoutSession>;
   discardSession: (sessionId: string) => Promise<void>;
   repeatSession: (sessionId: string) => Promise<WorkoutSession>;
+  reopenSession: (sessionId: string) => Promise<WorkoutSession>;
   updateSession: (sessionId: string, data: SessionUpdateRequest) => Promise<WorkoutSession>;
   startRestTimer: (seconds: number) => void;
   tickRestTimer: () => void;
@@ -312,6 +313,23 @@ export const useSessionStore = create<SessionState>()(
             restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
           });
           return newSession;
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      reopenSession: async (sessionId: string) => {
+        set({ isLoading: true });
+        try {
+          const session = await sessionsApi.reopen(sessionId);
+          set({
+            activeSession: session,
+            isLoading: false,
+            lastAutoregResult: null,
+            restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
+          });
+          return session;
         } catch (error) {
           set({ isLoading: false });
           throw error;

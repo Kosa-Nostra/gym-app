@@ -67,7 +67,23 @@ async def test_session_lifecycle_edit_repeat_delete():
         assert updated["notes"] == "Отличная интенсивная тренировка"
         assert updated["readiness_score"] == 9
 
-        # 4. Повторяем тренировку (POST /repeat)
+        # 4. Завершаем сессию, а затем открываем её заново для редактирования (reopen)
+        finish_resp = await client.post(
+            f"/api/v1/sessions/{session_id}/finish",
+            json={"readiness_score": 8, "notes": "Завершена"},
+            headers=headers,
+        )
+        assert finish_resp.status_code == 200
+        assert finish_resp.json()["is_completed"] is True
+
+        reopen_resp = await client.post(
+            f"/api/v1/sessions/{session_id}/reopen",
+            headers=headers,
+        )
+        assert reopen_resp.status_code == 200
+        assert reopen_resp.json()["is_completed"] is False
+
+        # 5. Повторяем тренировку (POST /repeat)
         repeat_resp = await client.post(
             f"/api/v1/sessions/{session_id}/repeat",
             headers=headers,
@@ -78,7 +94,7 @@ async def test_session_lifecycle_edit_repeat_delete():
         assert repeated_id != session_id
         assert repeated["is_completed"] is False
 
-        # 5. Удаляем обе сессии (DELETE)
+        # 6. Удаляем обе сессии (DELETE)
         del_resp = await client.delete(
             f"/api/v1/sessions/{session_id}",
             headers=headers,

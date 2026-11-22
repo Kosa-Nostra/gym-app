@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Calendar, Clock, Flame, Weight, HeartPulse, FileText, CheckCircle2, Trash2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, Flame, Weight, HeartPulse, FileText, CheckCircle2, Trash2, Pencil } from 'lucide-react';
 import type { WorkoutSession, SessionSet } from '../../types';
 import { sessionsApi } from '../../api/sessions';
+import { useSessionStore } from '../../stores/sessionStore';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
@@ -11,14 +12,29 @@ import { Modal } from '../ui/Modal';
 interface SessionDetailViewProps {
   session: WorkoutSession;
   onBack: () => void;
+  onEdit?: () => void;
 }
 
-export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, onBack }) => {
+export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, onBack, onEdit }) => {
   const { i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
+  const { reopenSession } = useSessionStore();
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isReopening, setIsReopening] = useState(false);
+
+  const handleReopen = async () => {
+    setIsReopening(true);
+    try {
+      await reopenSession(session.id);
+      onEdit?.();
+    } catch (err) {
+      console.error('Failed to reopen workout for editing', err);
+    } finally {
+      setIsReopening(false);
+    }
+  };
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -81,11 +97,21 @@ export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, o
           <Button
             variant="outline"
             size="sm"
+            onClick={handleReopen}
+            isLoading={isReopening}
+            className="rounded-xl border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10 hover:text-indigo-300 hover:border-indigo-500"
+          >
+            <Pencil className="w-3.5 h-3.5 mr-1.5" />
+            {isEn ? 'Edit workout' : 'Редактировать'}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setIsDeleteModalOpen(true)}
             className="rounded-xl border-rose-500/40 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 hover:border-rose-500"
           >
             <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-            {isEn ? 'Delete workout' : 'Удалить тренировку'}
+            {isEn ? 'Delete workout' : 'Удалить'}
           </Button>
           <Badge variant={session.is_completed ? 'success' : 'slate'} size="md">
             {session.is_completed ? (

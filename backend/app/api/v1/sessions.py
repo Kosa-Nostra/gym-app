@@ -171,3 +171,17 @@ async def repeat_session(
     return await session_service.repeat_session(db, session_id, user.id)
 
 
+@router.post("/{session_id}/reopen", response_model=SessionResponse)
+async def reopen_session(
+    session_id: str,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """
+    Открыть заново завершённую сессию для редактирования подходов и упражнений
+    в режиме активной тренировки.
+    """
+    return await session_service.reopen_session(db, session_id, user.id)
+
+
+

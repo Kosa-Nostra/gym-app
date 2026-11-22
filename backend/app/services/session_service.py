@@ -846,3 +846,34 @@ async def repeat_session(
     return await get_session(db, new_session.id, user_id)
 
 
+async def reopen_session(
+    db: AsyncSession,
+    session_id: str,
+    user_id: str,
+) -> SessionResponse:
+    """
+    Открыть заново завершённую тренировочную сессию для редактирования.
+    Переводит сессию в статус is_completed = False, чтобы пользователь мог
+    редактировать подходы, веса, добавлять/заменять/удалять упражнения на активном экране тренировки.
+    """
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Тренировочная сессия не найдена",
+        )
+
+    session.is_completed = False
+    await db.commit()
+    return await get_session(db, session_id, user_id)
+
+
+

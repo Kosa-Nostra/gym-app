@@ -91,6 +91,7 @@ export const WorkoutPage: React.FC = () => {
       <SessionDetailView
         session={completedSession}
         onBack={() => navigate(-1)}
+        onEdit={() => setCompletedSession(null)}
       />
     );
   }

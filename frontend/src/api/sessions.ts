@@ -151,4 +151,11 @@ export const sessionsApi = {
     );
     return data;
   },
+
+  reopen: async (sessionId: string): Promise<WorkoutSession> => {
+    const { data } = await client.post<WorkoutSession>(
+      `/sessions/${sessionId}/reopen`
+    );
+    return data;
+  },
 };

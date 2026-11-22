@@ -49,7 +49,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const isEn = i18n.language?.startsWith('en');
-  const { repeatSession } = useSessionStore();
+  const { repeatSession, reopenSession } = useSessionStore();
 
   const [localSessions, setLocalSessions] = useState<WorkoutSession[]>(sessions);
 
@@ -60,19 +60,13 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
   // Выпадающее меню действий для конкретной сессии
   const [actionMenuSessionId, setActionMenuSessionId] = useState<string | null>(null);
 
-  // Состояние редактирования сессии
-  const [editingSession, setEditingSession] = useState<WorkoutSession | null>(null);
-  const [editDate, setEditDate] = useState('');
-  const [editReadiness, setEditReadiness] = useState<number>(8);
-  const [editNotes, setEditNotes] = useState('');
-  const [isUpdating, setIsUpdating] = useState(false);
-
   // Состояние удаления сессии
   const [deletingSession, setDeletingSession] = useState<WorkoutSession | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Состояние повтора сессии
   const [isRepeating, setIsRepeating] = useState(false);
+  const [isReopening, setIsReopening] = useState(false);
 
   // Текущий просматриваемый месяц в календаре
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -92,39 +86,16 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
     }
   };
 
-  const openEditModal = (session: WorkoutSession) => {
-    setEditingSession(session);
-    if (session.start_time) {
-      const d = new Date(session.start_time);
-      const pad = (n: number) => String(n).padStart(2, '0');
-      const formatted = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      setEditDate(formatted);
-    } else {
-      setEditDate('');
-    }
-    setEditReadiness(session.readiness_score || 8);
-    setEditNotes(session.notes || '');
-  };
-
-  const handleSaveEdit = async () => {
-    if (!editingSession) return;
-    setIsUpdating(true);
+  const handleEditWorkout = async (sessionId: string) => {
+    setIsReopening(true);
     try {
-      const payload: SessionUpdateRequest = {
-        readiness_score: editReadiness,
-        notes: editNotes,
-      };
-      if (editDate) {
-        payload.start_time = new Date(editDate).toISOString();
-      }
-      const updated = await sessionsApi.update(editingSession.id, payload);
-      setLocalSessions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-      setEditingSession(null);
-      onSessionUpdated?.();
+      const reopened = await reopenSession(sessionId);
+      onClose();
+      navigate(`/workout/${reopened.id}`);
     } catch (err) {
-      console.error('Failed to update session', err);
+      console.error('Failed to reopen workout for editing', err);
     } finally {
-      setIsUpdating(false);
+      setIsReopening(false);
     }
   };
 
@@ -572,12 +543,13 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setActionMenuSessionId(null);
-                                    openEditModal(session);
+                                    handleEditWorkout(session.id);
                                   }}
+                                  disabled={isReopening}
                                   className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-indigo-400 hover:bg-slate-800 transition-colors"
                                 >
                                   <Pencil className="w-3.5 h-3.5 text-indigo-400" />
-                                  <span>{isEn ? 'Edit workout' : 'Редактировать'}</span>
+                                  <span>{isEn ? 'Edit workout (resume)' : 'Редактировать тренировку'}</span>
                                 </button>
 
                                 <div className="my-1 border-t border-slate-800" />
@@ -670,89 +642,6 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Модальное окно редактирования параметров тренировки (Edit Workout) */}
-      <Modal
-        isOpen={Boolean(editingSession)}
-        onClose={() => {
-          if (!isUpdating) setEditingSession(null);
-        }}
-        title={isEn ? 'Edit Workout' : 'Редактировать тренировку'}
-      >
-        {editingSession && (
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <CalendarIcon className="w-3.5 h-3.5 text-indigo-400" />
-                <span>{isEn ? 'Workout Date & Time' : 'Дата и время тренировки'}</span>
-              </label>
-              <input
-                type="datetime-local"
-                value={editDate}
-                onChange={(e) => setEditDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <HeartPulse className="w-3.5 h-3.5 text-rose-400" />
-                  <span>{isEn ? 'Readiness Score (1-10)' : 'Оценка готовности (1-10)'}</span>
-                </label>
-                <span className="text-xs font-bold text-indigo-400">{editReadiness}/10</span>
-              </div>
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => setEditReadiness(num)}
-                    className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition ${
-                      editReadiness === num
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                    }`}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-indigo-400" />
-                <span>{isEn ? 'Workout Notes' : 'Заметки к тренировке'}</span>
-              </label>
-              <textarea
-                rows={3}
-                value={editNotes}
-                onChange={(e) => setEditNotes(e.target.value)}
-                placeholder={isEn ? 'Workout impressions, feeling, notes...' : 'Впечатления, самочувствие, комментарии...'}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div className="pt-2 flex items-center justify-end gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setEditingSession(null)}
-                disabled={isUpdating}
-              >
-                {isEn ? 'Cancel' : 'Отмена'}
-              </Button>
-              <Button
-                variant="primary"
-                onClick={handleSaveEdit}
-                isLoading={isUpdating}
-              >
-                {isEn ? 'Save Changes' : 'Сохранить изменения'}
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
 
       {/* Модальное окно подтверждения удаления тренировки из истории (Delete Workout) */}
       <Modal
