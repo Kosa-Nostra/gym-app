@@ -71,6 +71,13 @@ class SessionFinishRequest(BaseModel):
     notes: str | None = None
 
 
+class SessionUpdateRequest(BaseModel):
+    """Запрос на редактирование тренировочной сессии."""
+    start_time: datetime | None = None
+    notes: str | None = None
+    readiness_score: int | None = Field(default=None, ge=1, le=10)
+
+
 class AddExerciseToSessionRequest(BaseModel):
     """Запрос на добавление упражнения в активную тренировочную сессию."""
     exercise_id: str

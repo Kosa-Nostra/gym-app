@@ -30,6 +30,7 @@ export const WorkoutScreen: React.FC = () => {
     completeSet,
     finishSession,
     clearSession,
+    discardSession,
     addExercise,
     addSetToExercise,
     swapExercise,
@@ -43,6 +44,8 @@ export const WorkoutScreen: React.FC = () => {
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+  const [isDiscarding, setIsDiscarding] = useState(false);
   const [readinessScore, setReadinessScore] = useState(8);
   const [notes, setNotes] = useState('');
   const [finishError, setFinishError] = useState<string | null>(null);
@@ -189,6 +192,23 @@ export const WorkoutScreen: React.FC = () => {
     }
   };
 
+  const handleDiscard = async () => {
+    if (!activeSession) return;
+    setIsDiscarding(true);
+    try {
+      await discardSession(activeSession.id);
+      setIsDiscardModalOpen(false);
+      navigate('/', { replace: true });
+    } catch (err) {
+      console.error('Failed to discard session', err);
+      clearSession();
+      setIsDiscardModalOpen(false);
+      navigate('/', { replace: true });
+    } finally {
+      setIsDiscarding(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Шапка тренировки */}
@@ -206,6 +226,15 @@ export const WorkoutScreen: React.FC = () => {
           <div className="flex items-center gap-2">
             <Button
               size="sm"
+              variant="outline"
+              onClick={() => setIsDiscardModalOpen(true)}
+              className="rounded-xl border-rose-500/40 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 hover:border-rose-500"
+            >
+              <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+              {isEn ? 'Discard' : 'Отменить'}
+            </Button>
+            <Button
+              size="sm"
               variant="success"
               onClick={() => setIsFinishModalOpen(true)}
               className="rounded-xl"
@@ -213,13 +242,6 @@ export const WorkoutScreen: React.FC = () => {
               <CheckCircle2 className="w-4 h-4 mr-1.5" />
               {isEn ? 'Finish' : 'Завершить'}
             </Button>
-            <button
-              title={isEn ? 'Reset session' : 'Сбросить сессию (если что-то пошло не так)'}
-              onClick={() => { clearSession(); navigate('/'); }}
-              className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
 
@@ -424,6 +446,40 @@ export const WorkoutScreen: React.FC = () => {
               onClick={handleFinish}
             >
               {isEn ? 'Confirm and Save' : 'Подтвердить и сохранить'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Модальное окно подтверждения Discard (полного удаления активной тренировки) */}
+      <Modal
+        isOpen={isDiscardModalOpen}
+        onClose={() => {
+          if (!isDiscarding) setIsDiscardModalOpen(false);
+        }}
+        title={isEn ? 'Discard Workout?' : 'Отменить тренировку?'}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-300 leading-relaxed">
+            {isEn
+              ? 'Are you sure you want to discard this workout? It will be permanently deleted and will not appear in your workout history.'
+              : 'Вы уверены, что хотите отменить эту тренировку? Она будет полностью удалена без сохранения в историю.'}
+          </p>
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsDiscardModalOpen(false)}
+              disabled={isDiscarding}
+            >
+              {isEn ? 'Keep Training' : 'Продолжить'}
+            </Button>
+            <Button
+              variant="danger"
+              onClick={handleDiscard}
+              isLoading={isDiscarding}
+            >
+              <Trash2 className="w-4 h-4 mr-1.5" />
+              {isEn ? 'Discard Workout' : 'Удалить тренировку'}
             </Button>
           </div>
         </div>

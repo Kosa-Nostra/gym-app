@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { WorkoutSession, CompleteSetData, CompleteSetResultData, SessionFinishRequest } from '../types';
+import type { WorkoutSession, CompleteSetData, CompleteSetResultData, SessionFinishRequest, SessionUpdateRequest } from '../types';
 import { sessionsApi } from '../api/sessions';
 
 interface RestTimerState {
@@ -24,6 +24,9 @@ interface SessionState {
   swapExercise: (oldExerciseId: string, newExerciseId: string) => Promise<WorkoutSession>;
   deleteSet: (setId: string) => Promise<WorkoutSession>;
   deleteExercise: (exerciseId: string) => Promise<WorkoutSession>;
+  discardSession: (sessionId: string) => Promise<void>;
+  repeatSession: (sessionId: string) => Promise<WorkoutSession>;
+  updateSession: (sessionId: string, data: SessionUpdateRequest) => Promise<WorkoutSession>;
   startRestTimer: (seconds: number) => void;
   tickRestTimer: () => void;
   stopRestTimer: () => void;
@@ -277,6 +280,53 @@ export const useSessionStore = create<SessionState>()(
             return get().activeSession!;
           }
           set({ activeSession: prevSession });
+          throw error;
+        }
+      },
+
+      discardSession: async (sessionId: string) => {
+        try {
+          await sessionsApi.delete(sessionId);
+        } catch (error: any) {
+          console.warn('Backend discard failed or session already deleted', error);
+        } finally {
+          const current = get().activeSession;
+          if (current?.id === sessionId || !current) {
+            set({
+              activeSession: null,
+              lastAutoregResult: null,
+              restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
+            });
+          }
+        }
+      },
+
+      repeatSession: async (sessionId: string) => {
+        set({ isLoading: true });
+        try {
+          const newSession = await sessionsApi.repeat(sessionId);
+          set({
+            activeSession: newSession,
+            isLoading: false,
+            lastAutoregResult: null,
+            restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
+          });
+          return newSession;
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      updateSession: async (sessionId: string, data: SessionUpdateRequest) => {
+        try {
+          const updated = await sessionsApi.update(sessionId, data);
+          const current = get().activeSession;
+          if (current?.id === sessionId) {
+            set({ activeSession: updated });
+          }
+          return updated;
+        } catch (error) {
           throw error;
         }
       },

@@ -25,6 +25,7 @@ from app.schemas.session import (
     SessionListResponse,
     SessionResponse,
     SessionSetResponse,
+    SessionUpdateRequest,
     SwapExerciseInSessionRequest,
 )
 from app.services.math_engine import (
@@ -727,4 +728,121 @@ async def delete_exercise_from_session(
 
     await db.commit()
     return await get_session(db, session.id, user_id)
+
+
+async def delete_session(
+    db: AsyncSession,
+    session_id: str,
+    user_id: str,
+) -> None:
+    """
+    Полностью удалить тренировочную сессию из БД без следов (каскадно удаляет подходы).
+    """
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        # Идемпотентно: если уже удалена, ничего не делаем
+        return
+
+    await db.delete(session)
+    await db.commit()
+
+
+async def update_session(
+    db: AsyncSession,
+    session_id: str,
+    user_id: str,
+    data: SessionUpdateRequest,
+) -> SessionResponse:
+    """
+    Редактировать параметры тренировочной сессии (дату, заметки, readiness_score).
+    """
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Тренировочная сессия не найдена")
+
+    if data.start_time is not None:
+        session.start_time = data.start_time
+    if data.notes is not None:
+        session.notes = data.notes
+    if data.readiness_score is not None:
+        session.readiness_score = data.readiness_score
+
+    await db.commit()
+    return await get_session(db, session_id, user_id)
+
+
+async def repeat_session(
+    db: AsyncSession,
+    session_id: str,
+    user_id: str,
+) -> SessionResponse:
+    """
+    Создать новую активную тренировочную сессию на основе указанной (повтор тренировки).
+    Копирует все упражнения и подходы (с их целевыми/фактическими весами) в новую незавершённую сессию.
+    """
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    source_session = (await db.execute(stmt)).scalar_one_or_none()
+    if not source_session:
+        raise HTTPException(status_code=404, detail="Тренировочная сессия не найдена")
+
+    # Создаём новую сессию
+    new_session = WorkoutSession(
+        id=str(uuid4()),
+        user_id=user_id,
+        workout_id=source_session.workout_id,
+        start_time=datetime.now(timezone.utc),
+        is_completed=False,
+        total_tonnage=0.0,
+        hard_sets_count=0,
+    )
+    db.add(new_session)
+    await db.flush()
+
+    # Клонируем все подходы как невыполненные
+    sorted_sets = sorted(source_session.sets, key=lambda s: s.set_order)
+    for s in sorted_sets:
+        # В качестве планового веса берём факт из прошлой тренировки (если был), иначе исходный план
+        plan_w = float(s.fact_weight) if (s.fact_weight is not None and s.fact_weight > 0) else float(s.plan_weight)
+        plan_r = s.fact_reps if (s.fact_reps is not None and s.fact_reps > 0) else s.plan_reps
+        plan_rpe = float(s.fact_rpe) if (s.fact_rpe is not None and s.fact_rpe > 0) else float(s.plan_rpe)
+
+        new_set = SessionSet(
+            id=str(uuid4()),
+            session_id=new_session.id,
+            exercise_id=s.exercise_id,
+            set_order=s.set_order,
+            set_type=s.set_type,
+            plan_weight=plan_w,
+            plan_reps=plan_r,
+            plan_rpe=plan_rpe,
+            is_completed=False,
+        )
+        db.add(new_set)
+
+    await db.commit()
+    return await get_session(db, new_session.id, user_id)
+
 

@@ -14,6 +14,7 @@ from app.schemas.session import (
     SessionListResponse,
     SessionResponse,
     SessionStartRequest,
+    SessionUpdateRequest,
     SwapExerciseInSessionRequest,
 )
 from app.services import session_service
@@ -137,4 +138,36 @@ async def delete_exercise_from_session(
 ) -> SessionResponse:
     """Удалить упражнение со всеми его подходами из тренировочной сессии."""
     return await session_service.delete_exercise_from_session(db, session_id, exercise_id, user.id)
+
+
+@router.delete("/{session_id}", status_code=204)
+async def delete_session(
+    session_id: str,
+    db: DBSession,
+    user: CurrentUser,
+) -> None:
+    """Удалить тренировочную сессию полностью без следов."""
+    await session_service.delete_session(db, session_id, user.id)
+
+
+@router.patch("/{session_id}", response_model=SessionResponse)
+async def update_session(
+    session_id: str,
+    data: SessionUpdateRequest,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """Редактировать параметры сессии (дату/время, заметки, readiness_score)."""
+    return await session_service.update_session(db, session_id, user.id, data)
+
+
+@router.post("/{session_id}/repeat", response_model=SessionResponse, status_code=201)
+async def repeat_session(
+    session_id: str,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """Создать новую активную тренировку на основе выбранной."""
+    return await session_service.repeat_session(db, session_id, user.id)
+
 

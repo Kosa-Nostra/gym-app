@@ -285,6 +285,12 @@ export interface SessionFinishRequest {
   notes?: string;
 }
 
+export interface SessionUpdateRequest {
+  start_time?: string;
+  notes?: string;
+  readiness_score?: number;
+}
+
 // ===================== Analytics Types =====================
 
 export interface E1RMDataPoint {

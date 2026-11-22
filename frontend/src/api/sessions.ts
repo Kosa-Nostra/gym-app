@@ -4,6 +4,7 @@ import type {
   CompleteSetData,
   CompleteSetResponse,
   SessionFinishRequest,
+  SessionUpdateRequest,
 } from '../types';
 
 interface SessionListApiResponse {
@@ -125,6 +126,28 @@ export const sessionsApi = {
   ): Promise<WorkoutSession> => {
     const { data } = await client.delete<WorkoutSession>(
       `/sessions/${sessionId}/exercises/${exerciseId}`
+    );
+    return data;
+  },
+
+  delete: async (sessionId: string): Promise<void> => {
+    await client.delete(`/sessions/${sessionId}`);
+  },
+
+  update: async (
+    sessionId: string,
+    updateData: SessionUpdateRequest
+  ): Promise<WorkoutSession> => {
+    const { data } = await client.patch<WorkoutSession>(
+      `/sessions/${sessionId}`,
+      updateData
+    );
+    return data;
+  },
+
+  repeat: async (sessionId: string): Promise<WorkoutSession> => {
+    const { data } = await client.post<WorkoutSession>(
+      `/sessions/${sessionId}/repeat`
     );
     return data;
   },

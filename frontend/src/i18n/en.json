@@ -155,7 +155,16 @@
     "saveChanges": "Save Changes",
     "deleteSet": "Delete Set",
     "deleteExercise": "Delete Exercise",
-    "editing": "Editing"
+    "editing": "Editing",
+    "discard": "Discard",
+    "discardWorkout": "Discard Workout",
+    "discardWorkoutConfirm": "Discard Workout?",
+    "discardWorkoutDesc": "Are you sure you want to discard this workout? It will be permanently deleted and will not appear in your workout history.",
+    "deleteWorkout": "Delete Workout",
+    "deleteWorkoutConfirm": "Delete Workout?",
+    "deleteWorkoutDesc": "Are you sure you want to delete this workout? This action cannot be undone and will permanently remove this session from your history and analytics.",
+    "repeatWorkout": "Repeat Workout",
+    "editWorkout": "Edit Workout"
   },
   "rpe": {
     "6": "4+ RIR",

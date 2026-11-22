@@ -295,6 +295,7 @@ export const HomePage: React.FC = () => {
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}
         sessions={history || []}
+        onSessionUpdated={() => refetchHistory()}
       />
     </div>
   );

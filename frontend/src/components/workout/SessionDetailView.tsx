@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Calendar, Clock, Flame, Weight, HeartPulse, FileText, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, Flame, Weight, HeartPulse, FileText, CheckCircle2, Trash2 } from 'lucide-react';
 import type { WorkoutSession, SessionSet } from '../../types';
+import { sessionsApi } from '../../api/sessions';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
+import { Modal } from '../ui/Modal';
 
 interface SessionDetailViewProps {
   session: WorkoutSession;
@@ -14,6 +16,24 @@ interface SessionDetailViewProps {
 export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, onBack }) => {
   const { i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
+
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await sessionsApi.delete(session.id);
+      setIsDeleteModalOpen(false);
+      onBack();
+    } catch (err) {
+      console.error('Failed to delete workout', err);
+      setIsDeleteModalOpen(false);
+      onBack();
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   // Вычисление длительности тренировки
   const getDurationString = () => {
@@ -51,22 +71,33 @@ export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, o
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Навигация назад */}
+      {/* Навигация назад и действия */}
       <div className="flex items-center justify-between">
         <Button variant="outline" size="sm" onClick={onBack} className="rounded-xl">
           <ArrowLeft className="w-4 h-4 mr-1.5" />
           {isEn ? 'Back to list' : 'Назад к списку'}
         </Button>
-        <Badge variant={session.is_completed ? 'success' : 'slate'} size="md">
-          {session.is_completed ? (
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {isEn ? 'Workout completed' : 'Тренировка завершена'}
-            </span>
-          ) : (
-            isEn ? 'In progress' : 'В процессе'
-          )}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsDeleteModalOpen(true)}
+            className="rounded-xl border-rose-500/40 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 hover:border-rose-500"
+          >
+            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+            {isEn ? 'Delete workout' : 'Удалить тренировку'}
+          </Button>
+          <Badge variant={session.is_completed ? 'success' : 'slate'} size="md">
+            {session.is_completed ? (
+              <span className="flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {isEn ? 'Workout completed' : 'Тренировка завершена'}
+              </span>
+            ) : (
+              isEn ? 'In progress' : 'В процессе'
+            )}
+          </Badge>
+        </div>
       </div>
 
       {/* Шапка тренировки */}
@@ -243,6 +274,40 @@ export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, o
           {isEn ? 'Go back' : 'Вернуться назад'}
         </Button>
       </div>
+
+      {/* Модальное окно подтверждения удаления завершенной тренировки */}
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          if (!isDeleting) setIsDeleteModalOpen(false);
+        }}
+        title={isEn ? 'Delete Workout?' : 'Удалить тренировку?'}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-300 leading-relaxed">
+            {isEn
+              ? 'Are you sure you want to delete this workout? This action cannot be undone and will permanently remove this session from your history and analytics.'
+              : 'Вы уверены, что хотите удалить эту тренировку? Это действие необратимо и полностью удалит сессию из вашей истории и аналитики.'}
+          </p>
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsDeleteModalOpen(false)}
+              disabled={isDeleting}
+            >
+              {isEn ? 'Cancel' : 'Отмена'}
+            </Button>
+            <Button
+              variant="danger"
+              onClick={handleDelete}
+              isLoading={isDeleting}
+            >
+              <Trash2 className="w-4 h-4 mr-1.5" />
+              {isEn ? 'Delete Workout' : 'Удалить тренировку'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
