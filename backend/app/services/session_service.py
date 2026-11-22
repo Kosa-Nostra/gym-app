@@ -118,8 +118,16 @@ async def get_session(
             detail="Тренировочная сессия не найдена",
         )
 
+    # Загружаем сеты напрямую из БД, гарантируя 100% актуальные данные
+    sets_stmt = (
+        select(SessionSet)
+        .where(SessionSet.session_id == session.id)
+        .order_by(SessionSet.set_order)
+    )
+    actual_sets = (await db.execute(sets_stmt)).scalars().all()
+
     # Загружаем названия упражнений
-    ex_ids = {s.exercise_id for s in session.sets}
+    ex_ids = {s.exercise_id for s in actual_sets}
     exercises_map: dict[str, str] = {}
     if ex_ids:
         ex_stmt = select(Exercise).where(Exercise.id.in_(ex_ids))
@@ -128,7 +136,7 @@ async def get_session(
             exercises_map[ex.id] = ex.name
 
     set_responses: list[SessionSetResponse] = []
-    for s in sorted(session.sets, key=lambda x: x.set_order):
+    for s in actual_sets:
         set_dict = {
             "id": s.id,
             "session_id": s.session_id,
@@ -141,7 +149,7 @@ async def get_session(
             "plan_rpe": float(s.plan_rpe),
             "fact_weight": float(s.fact_weight) if s.fact_weight is not None else None,
             "fact_reps": s.fact_reps,
-            "fact_rpe": float(s.fact_rpe) if s.fact_rpe is not None else None,
+            "fact_rpe": float(s.fact_rpe) if s.fact_rpe else None,
             "fact_rir": float(s.fact_rir) if s.fact_rir is not None else None,
             "delta_rpe": float(s.delta_rpe) if s.delta_rpe is not None else None,
             "computed_e1rm": float(s.computed_e1rm) if s.computed_e1rm is not None else None,
@@ -461,6 +469,7 @@ async def add_exercise_to_session(
             is_completed=False,
         )
         db.add(new_set)
+        session.sets.append(new_set)
 
     await db.commit()
     return await get_session(db, session.id, user_id)
@@ -536,6 +545,7 @@ async def add_set_to_exercise(
         is_completed=False,
     )
     db.add(new_set)
+    session.sets.append(new_set)
     await db.commit()
     return await get_session(db, session.id, user_id)
 
@@ -610,6 +620,7 @@ async def swap_exercise_in_session(
                 is_completed=False,
             )
             db.add(new_set)
+            session.sets.append(new_set)
 
     await db.commit()
     return await get_session(db, session.id, user_id)
