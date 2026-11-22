@@ -58,4 +58,64 @@ export const sessionsApi = {
     );
     return data;
   },
+
+  addExercise: async (
+    sessionId: string,
+    exerciseId: string,
+    targetSets = 3,
+    planWeight?: number,
+    planReps = 10,
+    planRpe = 8.0
+  ): Promise<WorkoutSession> => {
+    const { data } = await client.post<WorkoutSession>(`/sessions/${sessionId}/exercises`, {
+      exercise_id: exerciseId,
+      target_sets: targetSets,
+      plan_weight: planWeight,
+      plan_reps: planReps,
+      plan_rpe: planRpe,
+    });
+    return data;
+  },
+
+  addSet: async (
+    sessionId: string,
+    exerciseId: string,
+    planWeight?: number,
+    planReps?: number,
+    planRpe?: number
+  ): Promise<WorkoutSession> => {
+    const { data } = await client.post<WorkoutSession>(
+      `/sessions/${sessionId}/exercises/${exerciseId}/add-set`,
+      {
+        plan_weight: planWeight,
+        plan_reps: planReps,
+        plan_rpe: planRpe,
+      }
+    );
+    return data;
+  },
+
+  swapExercise: async (
+    sessionId: string,
+    oldExerciseId: string,
+    newExerciseId: string
+  ): Promise<WorkoutSession> => {
+    const { data } = await client.post<WorkoutSession>(
+      `/sessions/${sessionId}/exercises/${oldExerciseId}/swap`,
+      {
+        new_exercise_id: newExerciseId,
+      }
+    );
+    return data;
+  },
+
+  deleteSet: async (
+    sessionId: string,
+    setId: string
+  ): Promise<WorkoutSession> => {
+    const { data } = await client.delete<WorkoutSession>(
+      `/sessions/${sessionId}/sets/${setId}`
+    );
+    return data;
+  },
 };

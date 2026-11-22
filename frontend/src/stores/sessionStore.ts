@@ -19,6 +19,10 @@ interface SessionState {
   loadSession: (sessionId: string) => Promise<WorkoutSession>;
   completeSet: (setId: string, data: CompleteSetData) => Promise<CompleteSetResultData>;
   finishSession: (finishData?: SessionFinishRequest) => Promise<WorkoutSession>;
+  addExercise: (exerciseId: string, targetSets?: number) => Promise<WorkoutSession>;
+  addSetToExercise: (exerciseId: string, planWeight?: number, planReps?: number, planRpe?: number) => Promise<WorkoutSession>;
+  swapExercise: (oldExerciseId: string, newExerciseId: string) => Promise<WorkoutSession>;
+  deleteSet: (setId: string) => Promise<WorkoutSession>;
   startRestTimer: (seconds: number) => void;
   tickRestTimer: () => void;
   stopRestTimer: () => void;
@@ -163,6 +167,66 @@ export const useSessionStore = create<SessionState>()(
             restTimer: { seconds: 0, totalSeconds: 0, isRunning: false },
             lastAutoregResult: null,
           });
+          throw error;
+        }
+      },
+
+      addExercise: async (exerciseId: string, targetSets = 3) => {
+        const { activeSession } = get();
+        if (!activeSession) throw new Error('No active session');
+
+        set({ isLoading: true });
+        try {
+          const updated = await sessionsApi.addExercise(activeSession.id, exerciseId, targetSets);
+          set({ activeSession: updated, isLoading: false });
+          return updated;
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      addSetToExercise: async (exerciseId: string, planWeight?: number, planReps?: number, planRpe?: number) => {
+        const { activeSession } = get();
+        if (!activeSession) throw new Error('No active session');
+
+        set({ isLoading: true });
+        try {
+          const updated = await sessionsApi.addSet(activeSession.id, exerciseId, planWeight, planReps, planRpe);
+          set({ activeSession: updated, isLoading: false });
+          return updated;
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      swapExercise: async (oldExerciseId: string, newExerciseId: string) => {
+        const { activeSession } = get();
+        if (!activeSession) throw new Error('No active session');
+
+        set({ isLoading: true });
+        try {
+          const updated = await sessionsApi.swapExercise(activeSession.id, oldExerciseId, newExerciseId);
+          set({ activeSession: updated, isLoading: false });
+          return updated;
+        } catch (error) {
+          set({ isLoading: false });
+          throw error;
+        }
+      },
+
+      deleteSet: async (setId: string) => {
+        const { activeSession } = get();
+        if (!activeSession) throw new Error('No active session');
+
+        set({ isLoading: true });
+        try {
+          const updated = await sessionsApi.deleteSet(activeSession.id, setId);
+          set({ activeSession: updated, isLoading: false });
+          return updated;
+        } catch (error) {
+          set({ isLoading: false });
           throw error;
         }
       },

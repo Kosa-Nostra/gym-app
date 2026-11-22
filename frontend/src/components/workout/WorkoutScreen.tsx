@@ -1,10 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Clock, Flame, Weight, AlertTriangle, AlertCircle, Trash2, Dumbbell } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  Flame,
+  Weight,
+  AlertTriangle,
+  AlertCircle,
+  Trash2,
+  Dumbbell,
+  Plus,
+} from 'lucide-react';
 import { useSessionStore } from '../../stores/sessionStore';
-import type { CompleteSetData, SessionSet } from '../../types';
+import { useExercises } from '../../hooks/useQueries';
+import type { CompleteSetData, SessionSet, Exercise } from '../../types';
 import { ExerciseCard } from './ExerciseCard';
+import { ExercisePickerModal } from './ExercisePickerModal';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
@@ -12,20 +24,30 @@ export const WorkoutScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const navigate = useNavigate();
+
   const {
     activeSession,
     completeSet,
     finishSession,
     clearSession,
+    addExercise,
+    addSetToExercise,
+    swapExercise,
     lastAutoregResult,
     isLoading,
   } = useSessionStore();
+
+  const { data: exercises = [] } = useExercises();
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
   const [readinessScore, setReadinessScore] = useState(8);
   const [notes, setNotes] = useState('');
   const [finishError, setFinishError] = useState<string | null>(null);
+
+  // Модальные окна добавления и замены упражнения
+  const [isAddExerciseModalOpen, setIsAddExerciseModalOpen] = useState(false);
+  const [swappingExerciseId, setSwappingExerciseId] = useState<string | null>(null);
 
   // Секундомер общей длительности тренировки
   useEffect(() => {
@@ -40,6 +62,28 @@ export const WorkoutScreen: React.FC = () => {
     return () => clearInterval(interval);
   }, [activeSession]);
 
+  // Группировка подходов по упражнениям с сохранением порядка и exercise_id
+  const exerciseGroups = useMemo(() => {
+    if (!activeSession?.sets) return [];
+    const groups: { exerciseId: string; exerciseName: string; sets: SessionSet[] }[] = [];
+    const map = new Map<string, { exerciseId: string; exerciseName: string; sets: SessionSet[] }>();
+
+    for (const set of activeSession.sets) {
+      let group = map.get(set.exercise_id);
+      if (!group) {
+        group = {
+          exerciseId: set.exercise_id,
+          exerciseName: set.exercise_name || (isEn ? 'Exercise' : 'Упражнение'),
+          sets: [],
+        };
+        map.set(set.exercise_id, group);
+        groups.push(group);
+      }
+      group.sets.push(set);
+    }
+    return groups;
+  }, [activeSession?.sets, isEn]);
+
   if (!activeSession || activeSession.is_completed) {
     return (
       <div className="text-center py-12 space-y-4">
@@ -49,14 +93,6 @@ export const WorkoutScreen: React.FC = () => {
     );
   }
 
-  // Группировка подходов по упражнениям
-  const groupedSets = activeSession.sets.reduce((acc, set) => {
-    const key = set.exercise_name || set.exercise_id;
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(set);
-    return acc;
-  }, {} as Record<string, SessionSet[]>);
-
   const formatElapsed = (sec: number) => {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -65,6 +101,37 @@ export const WorkoutScreen: React.FC = () => {
 
   const handleCompleteSet = async (setId: string, data: CompleteSetData) => {
     await completeSet(setId, data);
+  };
+
+  const handleAddExercise = async (exercise: Exercise) => {
+    try {
+      await addExercise(exercise.id);
+      setIsAddExerciseModalOpen(false);
+    } catch (err: any) {
+      console.error('Failed to add exercise', err);
+    }
+  };
+
+  const handleAddSet = async (exerciseId: string) => {
+    try {
+      await addSetToExercise(exerciseId);
+    } catch (err: any) {
+      console.error('Failed to add set', err);
+    }
+  };
+
+  const handleSwapExercise = (exerciseId: string) => {
+    setSwappingExerciseId(exerciseId);
+  };
+
+  const handleConfirmSwap = async (newExercise: Exercise) => {
+    if (!swappingExerciseId) return;
+    try {
+      await swapExercise(swappingExerciseId, newExercise.id);
+      setSwappingExerciseId(null);
+    } catch (err: any) {
+      console.error('Failed to swap exercise', err);
+    }
   };
 
   const handleFinish = async () => {
@@ -80,7 +147,7 @@ export const WorkoutScreen: React.FC = () => {
       const status = err?.response?.status || err?.status;
       const detail = err?.response?.data?.detail;
 
-      // Если 404 или сессия не найдена / уже завершена — в любом случае сбрасываем и уходим на главную
+      // Если 404 или сессия не найдена / уже завершена — сбрасываем и уходим на главную
       const isStaleSession =
         status === 404 ||
         (typeof detail === 'string' &&
@@ -184,7 +251,7 @@ export const WorkoutScreen: React.FC = () => {
 
       {/* Список упражнений */}
       <div className="space-y-4">
-        {Object.keys(groupedSets).length === 0 ? (
+        {exerciseGroups.length === 0 ? (
           <div className="p-8 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
               <Dumbbell className="w-6 h-6 text-indigo-400" />
@@ -193,13 +260,14 @@ export const WorkoutScreen: React.FC = () => {
               <h3 className="text-base font-bold text-white">{isEn ? 'No exercises in this workout yet' : 'В тренировке пока нет упражнений'}</h3>
               <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1">
                 {isEn
-                  ? 'This workout was started without a preset day. You can select a program or finish the session.'
-                  : 'Эта тренировка была запущена без привязки к тренировочному дню. Вы можете выбрать готовую программу с упражнениями или завершить сессию.'}
+                  ? 'Add an exercise from the catalog or finish the workout session.'
+                  : 'Добавьте упражнение из каталога или завершите сессию.'}
               </p>
             </div>
             <div className="flex justify-center gap-3 pt-2">
-              <Button size="sm" onClick={() => navigate('/programs')}>
-                {isEn ? 'Select Program' : 'Выбрать программу'}
+              <Button size="sm" onClick={() => setIsAddExerciseModalOpen(true)}>
+                <Plus className="w-4 h-4 mr-1.5" />
+                {t('workout.addExercise')}
               </Button>
               <Button size="sm" variant="outline" onClick={() => setIsFinishModalOpen(true)}>
                 {isEn ? 'Finish Session' : 'Завершить сессию'}
@@ -207,17 +275,54 @@ export const WorkoutScreen: React.FC = () => {
             </div>
           </div>
         ) : (
-          Object.entries(groupedSets).map(([exName, sets]) => (
-            <ExerciseCard
-              key={exName}
-              exerciseName={exName}
-              sets={sets}
-              onCompleteSet={handleCompleteSet}
-              isLoading={isLoading}
-            />
-          ))
+          <>
+            {exerciseGroups.map((group) => (
+              <ExerciseCard
+                key={group.exerciseId}
+                exerciseId={group.exerciseId}
+                exerciseName={group.exerciseName}
+                sets={group.sets}
+                onCompleteSet={handleCompleteSet}
+                onAddSet={handleAddSet}
+                onSwapExercise={handleSwapExercise}
+                isLoading={isLoading}
+              />
+            ))}
+
+            {/* Кнопка добавления упражнения во время тренировки */}
+            <div className="pt-2">
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => setIsAddExerciseModalOpen(true)}
+                className="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-slate-800 hover:border-indigo-500/60 bg-slate-900/40 hover:bg-indigo-500/5 text-slate-300 hover:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer disabled:opacity-50"
+              >
+                <Plus className="w-4 h-4 text-indigo-400" />
+                <span>{isEn ? '+ Add Exercise' : '+ Добавить упражнение'}</span>
+              </button>
+            </div>
+          </>
         )}
       </div>
+
+      {/* Каталог упражнений для добавления в активную тренировку */}
+      <ExercisePickerModal
+        isOpen={isAddExerciseModalOpen}
+        onClose={() => setIsAddExerciseModalOpen(false)}
+        exercises={exercises}
+        onSelectExercise={handleAddExercise}
+        title={t('workout.addExerciseTitle')}
+      />
+
+      {/* Каталог упражнений для замены упражнения (Swap) */}
+      <ExercisePickerModal
+        isOpen={!!swappingExerciseId}
+        onClose={() => setSwappingExerciseId(null)}
+        exercises={exercises}
+        selectedExerciseId={swappingExerciseId || undefined}
+        onSelectExercise={handleConfirmSwap}
+        title={t('workout.swapExerciseTitle')}
+      />
 
       {/* Модальное окно завершения тренировки */}
       <Modal

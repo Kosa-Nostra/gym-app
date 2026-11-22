@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Flame, ChevronDown } from 'lucide-react';
+import { Check, Flame, ChevronDown, ChevronUp } from 'lucide-react';
 import clsx from 'clsx';
 import type { SessionSet, CompleteSetData } from '../../types';
 import { RPESelector } from './RPESelector';
@@ -22,6 +22,9 @@ export const SetRow: React.FC<SetRowProps> = ({
   const { i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
 
+  // Выполненный подход по умолчанию свернут, с возможностью развернуть обратно
+  const [isCollapsed, setIsCollapsed] = useState(true);
+
   const [factWeight, setFactWeight] = useState<number>(set.fact_weight ?? set.plan_weight);
   const [factReps, setFactReps] = useState<number>(set.fact_reps ?? set.plan_reps);
   const [factRpe, setFactRpe] = useState<number>(set.fact_rpe ?? set.plan_rpe);
@@ -38,12 +41,16 @@ export const SetRow: React.FC<SetRowProps> = ({
   };
 
   if (set.is_completed) {
-    return (
-      <div className="p-3 rounded-2xl bg-slate-900/40 border border-slate-800/60 transition space-y-2">
-        <div className="flex items-center justify-between text-xs">
+    if (isCollapsed) {
+      return (
+        <div
+          onClick={() => setIsCollapsed(false)}
+          className="p-2.5 px-3 rounded-2xl bg-slate-900/40 hover:bg-slate-900/70 border border-slate-800/60 hover:border-slate-700/80 transition flex items-center justify-between text-xs cursor-pointer select-none group"
+          title={isEn ? 'Click to expand' : 'Нажмите, чтобы развернуть'}
+        >
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
-              <Check className="w-3.5 h-3.5" />
+            <div className="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+              <Check className="w-3 h-3" />
             </div>
             <span className="font-semibold text-slate-300">
               {isEn ? 'Set' : 'Сет'} #{set.set_order}
@@ -55,19 +62,62 @@ export const SetRow: React.FC<SetRowProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-slate-200 font-medium">
-            <span>
-              <strong className="text-white">{set.fact_weight}</strong> {isEn ? 'kg' : 'кг'} ×{' '}
-              <strong className="text-white">{set.fact_reps}</strong>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 text-slate-200 font-medium">
+              <span>
+                <strong className="text-white">{set.fact_weight}</strong> {isEn ? 'kg' : 'кг'} ×{' '}
+                <strong className="text-white">{set.fact_reps}</strong>
+              </span>
+              <span className="text-indigo-400 font-semibold bg-indigo-500/10 px-1.5 py-0.5 rounded text-[11px] border border-indigo-500/20">
+                RPE {set.fact_rpe}
+              </span>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-300 transition-colors" />
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800/80 transition space-y-2.5">
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+              <Check className="w-3.5 h-3.5" />
+            </div>
+            <span className="font-semibold text-slate-200">
+              {isEn ? 'Set' : 'Сет'} #{set.set_order}
             </span>
-            <span className="text-indigo-400 font-semibold bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20">
-              RPE {set.fact_rpe}
-            </span>
+            {set.set_type === 'work' && (
+              <span className="inline-flex items-center gap-0.5 text-[10px] text-amber-400 font-medium bg-amber-400/10 px-1.5 py-0.5 rounded-md">
+                <Flame className="w-2.5 h-2.5" /> Hard
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 text-slate-200 font-medium">
+              <span>
+                <strong className="text-white">{set.fact_weight}</strong> {isEn ? 'kg' : 'кг'} ×{' '}
+                <strong className="text-white">{set.fact_reps}</strong>
+              </span>
+              <span className="text-indigo-400 font-semibold bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20">
+                RPE {set.fact_rpe}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCollapsed(true)}
+              className="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+              title={isEn ? 'Collapse' : 'Свернуть'}
+            >
+              <ChevronUp className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
         {set.recommended_next_weight && (
-          <div className="pt-1">
+          <div className="pt-1 border-t border-slate-800/60">
             <AutoregBadge
               deltaRpe={set.delta_rpe}
               recommendedWeight={set.recommended_next_weight}

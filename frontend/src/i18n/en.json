@@ -144,7 +144,14 @@
     "dismiss": "Close",
     "kg": "kg",
     "selectWorkout": "Select workout",
-    "startSession": "Start"
+    "startSession": "Start",
+    "addExercise": "Add Exercise",
+    "swap": "Swap",
+    "addSet": "Add Set",
+    "allSetsCompleted": "All {{count}} sets completed",
+    "completedOf": "Completed {{completed}} of {{total}} sets",
+    "addExerciseTitle": "Add Exercise to Workout",
+    "swapExerciseTitle": "Swap Exercise"
   },
   "rpe": {
     "6": "4+ RIR",

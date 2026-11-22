@@ -144,7 +144,14 @@
     "dismiss": "Закрыть",
     "kg": "кг",
     "selectWorkout": "Выберите тренировку",
-    "startSession": "Начать"
+    "startSession": "Начать",
+    "addExercise": "Добавить упражнение",
+    "swap": "Заменить",
+    "addSet": "Добавить подход",
+    "allSetsCompleted": "Все {{count}} подходов выполнены",
+    "completedOf": "Выполнено {{completed}} из {{total}} подходов",
+    "addExerciseTitle": "Добавить упражнение в тренировку",
+    "swapExerciseTitle": "Заменить упражнение"
   },
   "rpe": {
     "6": "4+ RIR",

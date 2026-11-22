@@ -71,6 +71,27 @@ class SessionFinishRequest(BaseModel):
     notes: str | None = None
 
 
+class AddExerciseToSessionRequest(BaseModel):
+    """Запрос на добавление упражнения в активную тренировочную сессию."""
+    exercise_id: str
+    target_sets: int = Field(default=3, ge=1, le=20)
+    plan_weight: float | None = Field(default=None, ge=0.0)
+    plan_reps: int = Field(default=10, ge=1, le=50)
+    plan_rpe: float = Field(default=8.0, ge=6.0, le=10.0)
+
+
+class AddSetToExerciseRequest(BaseModel):
+    """Запрос на добавление подхода к упражнению в сессии."""
+    plan_weight: float | None = Field(default=None, ge=0.0)
+    plan_reps: int | None = Field(default=None, ge=1, le=50)
+    plan_rpe: float | None = Field(default=None, ge=6.0, le=10.0)
+
+
+class SwapExerciseInSessionRequest(BaseModel):
+    """Запрос на замену упражнения в сессии."""
+    new_exercise_id: str
+
+
 class SessionResponse(BaseModel):
     """Ответ — тренировочная сессия."""
     id: str

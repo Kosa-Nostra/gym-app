@@ -6,12 +6,15 @@ from fastapi import APIRouter, Query
 
 from app.api.deps import CurrentUser, DBSession
 from app.schemas.session import (
+    AddExerciseToSessionRequest,
+    AddSetToExerciseRequest,
     CompleteSetResponse,
     CompleteSetSchema,
     SessionFinishRequest,
     SessionListResponse,
     SessionResponse,
     SessionStartRequest,
+    SwapExerciseInSessionRequest,
 )
 from app.services import session_service
 
@@ -75,3 +78,51 @@ async def finish_session(
     readiness_score = data.readiness_score if data else None
     notes = data.notes if data else None
     return await session_service.finish_session(db, session_id, user.id, readiness_score, notes)
+
+
+@router.post("/{session_id}/exercises", response_model=SessionResponse)
+async def add_exercise_to_session(
+    session_id: str,
+    data: AddExerciseToSessionRequest,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """Добавить упражнение в активную тренировочную сессию."""
+    return await session_service.add_exercise_to_session(db, session_id, user.id, data)
+
+
+@router.post("/{session_id}/exercises/{exercise_id}/add-set", response_model=SessionResponse)
+async def add_set_to_exercise(
+    session_id: str,
+    exercise_id: str,
+    data: AddSetToExerciseRequest,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """Добавить подход к упражнению в активной сессии."""
+    return await session_service.add_set_to_exercise(db, session_id, exercise_id, user.id, data)
+
+
+@router.post("/{session_id}/exercises/{exercise_id}/swap", response_model=SessionResponse)
+async def swap_exercise_in_session(
+    session_id: str,
+    exercise_id: str,
+    data: SwapExerciseInSessionRequest,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """Заменить упражнение в активной сессии."""
+    return await session_service.swap_exercise_in_session(
+        db, session_id, exercise_id, data.new_exercise_id, user.id
+    )
+
+
+@router.delete("/{session_id}/sets/{set_id}", response_model=SessionResponse)
+async def delete_set_from_session(
+    session_id: str,
+    set_id: str,
+    db: DBSession,
+    user: CurrentUser,
+) -> SessionResponse:
+    """Удалить подход из тренировочной сессии."""
+    return await session_service.delete_set_from_session(db, session_id, set_id, user.id)

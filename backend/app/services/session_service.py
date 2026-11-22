@@ -17,12 +17,15 @@ from app.models.user import User
 from app.models.workout import Workout
 from app.models.workout_exercise import WorkoutExercise
 from app.schemas.session import (
+    AddExerciseToSessionRequest,
+    AddSetToExerciseRequest,
     CompleteSetResponse,
     CompleteSetResultData,
     CompleteSetSchema,
     SessionListResponse,
     SessionResponse,
     SessionSetResponse,
+    SwapExerciseInSessionRequest,
 )
 from app.services.math_engine import (
     E1RMUnreliableError,
@@ -384,6 +387,279 @@ async def finish_session(
         session.readiness_score = readiness_score
     if notes is not None:
         session.notes = notes
+
+    await db.commit()
+    return await get_session(db, session.id, user_id)
+
+
+async def add_exercise_to_session(
+    db: AsyncSession,
+    session_id: str,
+    user_id: str,
+    data: AddExerciseToSessionRequest,
+) -> SessionResponse:
+    """Добавить упражнение и его плановые подходы в активную сессию."""
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Тренировочная сессия не найдена")
+    if session.is_completed:
+        raise HTTPException(status_code=400, detail="Сессия уже завершена")
+
+    ex_stmt = select(Exercise).where(Exercise.id == data.exercise_id)
+    exercise = (await db.execute(ex_stmt)).scalar_one_or_none()
+    if not exercise:
+        raise HTTPException(status_code=404, detail="Упражнение не найдено")
+
+    # Определяем вес по умолчанию, если не передан
+    plan_weight = data.plan_weight
+    if plan_weight is None:
+        # Ищем последний выполненный подход пользователя по этому упражнению
+        last_set_stmt = (
+            select(SessionSet)
+            .join(WorkoutSession, SessionSet.session_id == WorkoutSession.id)
+            .where(
+                WorkoutSession.user_id == user_id,
+                SessionSet.exercise_id == exercise.id,
+                SessionSet.is_completed.is_(True),
+            )
+            .order_by(SessionSet.completed_at.desc())
+            .limit(1)
+        )
+        last_set = (await db.execute(last_set_stmt)).scalars().first()
+        if last_set and last_set.fact_weight:
+            plan_weight = float(last_set.fact_weight)
+        elif exercise.is_compound:
+            plan_weight = 50.0
+        else:
+            plan_weight = 20.0
+
+    plan_reps = data.plan_reps
+    if plan_reps == 10 and exercise.is_compound:
+        plan_reps = 5
+
+    max_order = max([s.set_order for s in session.sets], default=0)
+
+    for i in range(data.target_sets):
+        max_order += 1
+        new_set = SessionSet(
+            id=str(uuid4()),
+            session_id=session.id,
+            exercise_id=exercise.id,
+            set_order=max_order,
+            set_type=SetType.work.value,
+            plan_weight=plan_weight,
+            plan_reps=plan_reps,
+            plan_rpe=float(data.plan_rpe),
+            is_completed=False,
+        )
+        db.add(new_set)
+
+    await db.commit()
+    return await get_session(db, session.id, user_id)
+
+
+async def add_set_to_exercise(
+    db: AsyncSession,
+    session_id: str,
+    exercise_id: str,
+    user_id: str,
+    data: AddSetToExerciseRequest,
+) -> SessionResponse:
+    """Добавить один подход к конкретному упражнению в сессии."""
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Тренировочная сессия не найдена")
+    if session.is_completed:
+        raise HTTPException(status_code=400, detail="Сессия уже завершена")
+
+    ex_sets = [s for s in session.sets if s.exercise_id == exercise_id]
+
+    if ex_sets:
+        last_ex_set = max(ex_sets, key=lambda s: s.set_order)
+        default_weight = (
+            float(last_ex_set.recommended_next_weight)
+            if last_ex_set.recommended_next_weight is not None
+            else float(last_ex_set.fact_weight or last_ex_set.plan_weight)
+        )
+        default_reps = last_ex_set.fact_reps or last_ex_set.plan_reps
+        default_rpe = float(last_ex_set.plan_rpe)
+
+        insert_after_order = last_ex_set.set_order
+
+        # Сдвигаем все последующие подходы в сессии на +1
+        for s in session.sets:
+            if s.set_order > insert_after_order:
+                s.set_order += 1
+
+        new_order = insert_after_order + 1
+    else:
+        # Упражнения еще нет в сессии
+        ex_stmt = select(Exercise).where(Exercise.id == exercise_id)
+        exercise = (await db.execute(ex_stmt)).scalar_one_or_none()
+        if not exercise:
+            raise HTTPException(status_code=404, detail="Упражнение не найдено")
+
+        default_weight = 50.0 if exercise.is_compound else 20.0
+        default_reps = 5 if exercise.is_compound else 10
+        default_rpe = 8.0
+        new_order = max([s.set_order for s in session.sets], default=0) + 1
+
+    plan_weight = data.plan_weight if data.plan_weight is not None else default_weight
+    plan_reps = data.plan_reps if data.plan_reps is not None else default_reps
+    plan_rpe = data.plan_rpe if data.plan_rpe is not None else default_rpe
+
+    new_set = SessionSet(
+        id=str(uuid4()),
+        session_id=session.id,
+        exercise_id=exercise_id,
+        set_order=new_order,
+        set_type=SetType.work.value,
+        plan_weight=plan_weight,
+        plan_reps=plan_reps,
+        plan_rpe=plan_rpe,
+        is_completed=False,
+    )
+    db.add(new_set)
+    await db.commit()
+    return await get_session(db, session.id, user_id)
+
+
+async def swap_exercise_in_session(
+    db: AsyncSession,
+    session_id: str,
+    old_exercise_id: str,
+    new_exercise_id: str,
+    user_id: str,
+) -> SessionResponse:
+    """Заменить упражнение (незавершённые подходы) на другое упражнение."""
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Тренировочная сессия не найдена")
+    if session.is_completed:
+        raise HTTPException(status_code=400, detail="Сессия уже завершена")
+
+    new_ex = (await db.execute(select(Exercise).where(Exercise.id == new_exercise_id))).scalar_one_or_none()
+    if not new_ex:
+        raise HTTPException(status_code=404, detail="Новое упражнение не найдено")
+
+    sets_to_swap = [s for s in session.sets if s.exercise_id == old_exercise_id and not s.is_completed]
+    any_old_sets = [s for s in session.sets if s.exercise_id == old_exercise_id]
+    if not any_old_sets:
+        raise HTTPException(status_code=404, detail="Упражнение не найдено в этой сессии")
+
+    # Ищем прошлый вес для нового упражнения
+    last_set_stmt = (
+        select(SessionSet)
+        .join(WorkoutSession, SessionSet.session_id == WorkoutSession.id)
+        .where(
+            WorkoutSession.user_id == user_id,
+            SessionSet.exercise_id == new_exercise_id,
+            SessionSet.is_completed.is_(True),
+        )
+        .order_by(SessionSet.completed_at.desc())
+        .limit(1)
+    )
+    last_set = (await db.execute(last_set_stmt)).scalars().first()
+    new_weight = float(last_set.fact_weight) if last_set and last_set.fact_weight else (50.0 if new_ex.is_compound else 20.0)
+
+    if sets_to_swap:
+        for s in sets_to_swap:
+            s.exercise_id = new_exercise_id
+            s.plan_weight = new_weight
+            if new_ex.is_compound and s.plan_reps > 8:
+                s.plan_reps = 5
+    else:
+        # Все подходы старого упражнения уже выполнены — добавляем подходы для нового упражнения
+        max_order = max([s.set_order for s in session.sets], default=0)
+        reps = 5 if new_ex.is_compound else 10
+        for _ in range(3):
+            max_order += 1
+            new_set = SessionSet(
+                id=str(uuid4()),
+                session_id=session.id,
+                exercise_id=new_exercise_id,
+                set_order=max_order,
+                set_type=SetType.work.value,
+                plan_weight=new_weight,
+                plan_reps=reps,
+                plan_rpe=8.0,
+                is_completed=False,
+            )
+            db.add(new_set)
+
+    await db.commit()
+    return await get_session(db, session.id, user_id)
+
+
+async def delete_set_from_session(
+    db: AsyncSession,
+    session_id: str,
+    set_id: str,
+    user_id: str,
+) -> SessionResponse:
+    """Удалить подход из тренировочной сессии."""
+    stmt = (
+        select(WorkoutSession)
+        .options(selectinload(WorkoutSession.sets))
+        .where(
+            WorkoutSession.id == session_id,
+            WorkoutSession.user_id == user_id,
+        )
+    )
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Тренировочная сессия не найдена")
+    if session.is_completed:
+        raise HTTPException(status_code=400, detail="Сессия уже завершена")
+
+    target_set = next((s for s in session.sets if s.id == set_id), None)
+    if not target_set:
+        raise HTTPException(status_code=404, detail="Подход не найден")
+
+    # Удаляем подход
+    await db.delete(target_set)
+    await db.flush()
+
+    # Пересчитываем нумерацию set_order для оставшихся подходов
+    remaining_sets = sorted([s for s in session.sets if s.id != set_id], key=lambda x: x.set_order)
+    for index, s in enumerate(remaining_sets, start=1):
+        s.set_order = index
+
+    # Пересчитываем тоннаж и hard sets
+    total_tonnage = 0.0
+    hard_sets_count = 0
+    for s in remaining_sets:
+        if s.is_completed and s.fact_weight and s.fact_reps:
+            total_tonnage += float(s.fact_weight) * s.fact_reps
+            if is_hard_set(s.set_type, float(s.fact_rpe) if s.fact_rpe else None):
+                hard_sets_count += 1
+
+    session.total_tonnage = round(total_tonnage, 2)
+    session.hard_sets_count = hard_sets_count
 
     await db.commit()
     return await get_session(db, session.id, user_id)
