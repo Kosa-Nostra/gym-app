@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dumbbell, Activity } from 'lucide-react';
+import { Dumbbell } from 'lucide-react';
 import { RegisterForm } from '../components/auth/RegisterForm';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 
@@ -26,11 +26,6 @@ export const RegisterPage: React.FC = () => {
       </div>
 
       <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.07] backdrop-blur-md border border-white/[0.12] text-[11px] font-semibold text-zinc-200 mb-1">
-          <Activity className="w-3.5 h-3.5 text-[#D4FF33]" />
-          <span>{isEn ? 'Built for strength' : 'Создано для силы'}</span>
-        </div>
-
         <div className="w-12 h-12 rounded-2xl bg-[#D4FF33] flex items-center justify-center text-[#090A0C] mx-auto shadow-[0_8px_28px_rgba(212,255,51,0.4)]">
           <Dumbbell className="w-6 h-6 stroke-[2.4]" />
         </div>
