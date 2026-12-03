@@ -172,7 +172,7 @@ export const SwipeableRow: React.FC<SwipeableRowProps> = ({
 
   return (
     <div
-      className={clsx('relative overflow-hidden select-none bg-slate-900', roundedClass, className)}
+      className={clsx('relative overflow-hidden select-none bg-[#14161B]', roundedClass, className)}
       style={{ touchAction: 'pan-y' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -186,7 +186,7 @@ export const SwipeableRow: React.FC<SwipeableRowProps> = ({
         onClick={handleDeleteClick}
         disabled={isDeleting}
         className={clsx(
-          'absolute inset-y-0 right-0 flex items-center justify-center bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold transition-opacity cursor-pointer z-0',
+          'absolute inset-y-0 right-0 flex items-center justify-center bg-rose-500 hover:bg-rose-400 active:bg-rose-600 text-white font-bold transition-opacity cursor-pointer z-0',
           roundedClass,
           isRevealed ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         )}
@@ -195,17 +195,17 @@ export const SwipeableRow: React.FC<SwipeableRowProps> = ({
       >
         <div className="flex flex-col items-center justify-center gap-1 text-center py-1">
           <Trash2 className="w-4 h-4 text-white" />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-rose-100">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-rose-50">
             {isDeleting ? '...' : isEn ? 'Delete' : 'Удалить'}
           </span>
         </div>
       </button>
 
-      {/* Передняя плашка с содержимым элемента (с непрозрачным фоном bg-slate-900) */}
+      {/* Передняя плашка с содержимым элемента */}
       <div
         onClick={handleContentClick}
         className={clsx(
-          'relative z-10 w-full bg-slate-900 transition-transform',
+          'relative z-10 w-full bg-[#14161B] transition-transform',
           roundedClass,
           isDraggingRef.current ? 'duration-0' : 'duration-200'
         )}

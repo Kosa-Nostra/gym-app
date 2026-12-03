@@ -290,19 +290,19 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-[#121316] border border-slate-800 rounded-3xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden relative text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+      <div className="bg-[#0D0E12] border border-white/[0.09] rounded-3xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden relative text-zinc-100">
         {/* Хедер модалки с фирменным стилем "Train History" */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0 bg-[#16171b]">
+        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between shrink-0 bg-[#14161B]/95 backdrop-blur-xl">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-white tracking-tight">Train</span>
-              <span className="text-xl sm:text-2xl font-black text-amber-400 tracking-tight relative">
+              <span className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Train</span>
+              <span className="text-xl sm:text-2xl font-extrabold text-[#D4FF33] tracking-tight relative">
                 History
-                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-amber-400 rounded-full" />
+                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#D4FF33] rounded-full" />
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-zinc-400 mt-0.5">
               {t('historyModal.subtitle')}
             </p>
           </div>
@@ -310,23 +310,23 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition"
+            className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.07] text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Тело модалки со скроллом */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
           {/* Карточка интерактивного календаря */}
-          <div className="bg-[#1a1b20] border border-slate-800/90 rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
+          <div className="bg-[#14161B] border border-white/[0.07] rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
             {/* Переключение месяца */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handlePrevMonth}
-                  className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
+                  className="p-1.5 rounded-full hover:bg-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer"
                   title={t('historyModal.prevMonth')}
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -337,7 +337,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNextMonth}
-                  className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
+                  className="p-1.5 rounded-full hover:bg-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer"
                   title={t('historyModal.nextMonth')}
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -348,7 +348,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedDayKey(null)}
-                  className="text-[11px] font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-1 rounded-xl transition"
+                  className="text-[11px] font-bold text-[#D4FF33] hover:text-[#E2FF66] flex items-center gap-1 bg-[#D4FF33]/12 hover:bg-[#D4FF33]/20 border border-[#D4FF33]/25 px-3 py-1 rounded-full transition cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>{t('historyModal.showAll')}</span>
@@ -357,7 +357,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
             </div>
 
             {/* Дни недели */}
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
               {(isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']).map((dayName) => (
                 <span key={dayName}>{dayName}</span>
               ))}
@@ -372,17 +372,12 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
 
                 const isSelected = selectedDayKey === d.dateKey;
 
-                // Цвета как на скриншоте:
-                // PR день -> оранжевый (#f97316)
-                // Обычная тренировка -> желтый/золотой (#eab308)
-                // Без тренировки -> серый/прозрачный
-                let bgClass = 'text-slate-400 hover:text-white hover:bg-slate-800/60';
-                let textClass = '';
+                let bgClass = 'text-zinc-400 hover:text-white hover:bg-white/[0.06]';
 
                 if (d.isPR) {
-                  bgClass = 'bg-orange-500 text-white font-bold shadow-md shadow-orange-500/20';
+                  bgClass = 'bg-orange-500 text-white font-extrabold shadow-md shadow-orange-500/25';
                 } else if (d.hasWorkout) {
-                  bgClass = 'bg-amber-400 text-slate-950 font-bold shadow-md shadow-amber-400/20';
+                  bgClass = 'bg-[#D4FF33] text-[#090A0C] font-extrabold shadow-md shadow-[#D4FF33]/20';
                 }
 
                 return (
@@ -391,16 +386,15 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                     type="button"
                     onClick={() => {
                       if (!d.dateKey) return;
-                      // Клик по уже выбранному дню снимает фильтр
                       if (selectedDayKey === d.dateKey) {
                         setSelectedDayKey(null);
                       } else {
                         setSelectedDayKey(d.dateKey);
                       }
                     }}
-                    className={`h-9 sm:h-11 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center text-xs transition cursor-pointer relative ${bgClass} ${textClass} ${
-                      isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-[#1a1b20] scale-105 z-10' : ''
-                    } ${d.isToday && !d.hasWorkout ? 'border border-indigo-500 text-indigo-400' : ''}`}
+                    className={`h-9 sm:h-11 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center text-xs tabular-nums transition cursor-pointer relative ${bgClass} ${
+                      isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-[#14161B] scale-105 z-10' : ''
+                    } ${d.isToday && !d.hasWorkout ? 'border border-[#D4FF33]/60 text-[#D4FF33]' : ''}`}
                     title={
                       d.hasWorkout
                         ? `${d.dayNum}: ${d.isPR ? (isEn ? 'Record workout (PR)' : 'Рекордная тренировка (PR)') : (isEn ? 'Workout' : 'Тренировка')}`
@@ -413,10 +407,10 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
               })}
             </div>
 
-            {/* Легенда цветов календаря (как на скриншоте) */}
-            <div className="flex items-center gap-4 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+            {/* Легенда цветов календаря */}
+            <div className="flex items-center gap-4 pt-2 border-t border-white/[0.07] text-[11px] text-zinc-400">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-md bg-amber-400 shrink-0" />
+                <span className="w-3 h-3 rounded-md bg-[#D4FF33] shrink-0" />
                 <span>{t('historyModal.workout')}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -425,7 +419,7 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
               </div>
 
               {selectedDayKey && (
-                <div className="ml-auto text-amber-300 font-medium truncate">
+                <div className="ml-auto text-[#D4FF33] font-semibold truncate">
                   {t('historyModal.selectedDay', {
                     day: new Date(selectedDayKey).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'short' }),
                   })}
@@ -437,10 +431,10 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
           {/* Список тренировок под календарем */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
                 {selectedDayKey ? t('historyModal.workoutsForSelectedDay') : t('historyModal.pastWorkouts')}
               </h4>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-zinc-500 tabular-nums">
                 {t('historyModal.found', { count: displayedSessions.length })}
               </span>
             </div>
@@ -459,12 +453,12 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                         onClose();
                         navigate(`/workout/${session.id}`);
                       }}
-                      className="bg-[#18191e] hover:bg-[#1d1f25] border border-slate-800 hover:border-amber-400/40 rounded-3xl p-4 sm:p-5 transition-all active:scale-[0.99] cursor-pointer group shadow-lg space-y-3.5"
+                      className="bg-[#14161B] hover:bg-[#191C22] border border-white/[0.07] hover:border-[#D4FF33]/40 rounded-3xl p-4 sm:p-5 transition-all active:scale-[0.99] cursor-pointer group shadow-lg space-y-3.5"
                     >
                       {/* Шапка карточки тренировки */}
                       <div className="flex items-start justify-between">
                         <div>
-                          <div className="text-sm sm:text-base font-extrabold text-white group-hover:text-amber-300 transition-colors">
+                          <div className="text-sm sm:text-base font-extrabold text-white group-hover:text-[#D4FF33] transition-colors">
                             {new Date(session.start_time).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', {
                               weekday: 'short',
                               month: 'short',
@@ -472,14 +466,14 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                               year: 'numeric',
                             })}
                           </div>
-                          <div className="text-xs font-bold text-amber-400 uppercase tracking-wider mt-0.5">
+                          <div className="text-xs font-bold text-[#D4FF33] uppercase tracking-wider mt-0.5">
                             {session.workout_id ? t('historyModal.strengthWorkout') : t('historyModal.trainingSession')}
                           </div>
-                          <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-1">
+                          <div className="text-[11px] text-zinc-400 flex items-center gap-2 mt-1 tabular-nums">
                             {duration && (
                               <>
                                 <span className="flex items-center gap-1">
-                                  <Clock className="w-3 h-3 text-slate-500" />
+                                  <Clock className="w-3 h-3 text-zinc-500" />
                                   {duration}
                                 </span>
                                 <span>•</span>
@@ -500,10 +494,10 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <Badge variant={session.is_completed ? 'success' : 'slate'} size="sm">
+                          <Badge variant={session.is_completed ? 'primary' : 'slate'} size="sm">
                             {session.is_completed ? t('home.completed') : t('home.inProgress')}
                           </Badge>
-                          <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
+                          <ExternalLink className="w-4 h-4 text-zinc-500 group-hover:text-[#D4FF33] group-hover:translate-x-0.5 transition-all" />
 
                           {/* Кнопка с тремя точками (...) для действий */}
                           <div className="relative">
@@ -514,14 +508,14 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                                 e.stopPropagation();
                                 setActionMenuSessionId(actionMenuSessionId === session.id ? null : session.id);
                               }}
-                              className="p-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+                              className="p-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-white transition-colors"
                             >
                               <MoreHorizontal className="w-4 h-4" />
                             </button>
 
                             {actionMenuSessionId === session.id && (
                               <div
-                                className="absolute right-0 top-full mt-1.5 z-40 w-52 rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150"
+                                className="absolute right-0 top-full mt-1.5 z-40 w-52 rounded-2xl bg-[#191C22]/95 backdrop-blur-2xl border border-white/[0.1] shadow-2xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <button
@@ -532,9 +526,9 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                                     handleRepeatWorkout(session.id);
                                   }}
                                   disabled={isRepeating}
-                                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-amber-400 hover:bg-slate-800 transition-colors"
+                                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:text-[#D4FF33] hover:bg-white/[0.06] transition-colors"
                                 >
-                                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                                  <RotateCcw className="w-3.5 h-3.5 text-[#D4FF33]" />
                                   <span>{isEn ? 'Repeat workout' : 'Повторить тренировку'}</span>
                                 </button>
 
@@ -546,13 +540,13 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                                     handleEditWorkout(session.id);
                                   }}
                                   disabled={isReopening}
-                                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-indigo-400 hover:bg-slate-800 transition-colors"
+                                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors"
                                 >
-                                  <Pencil className="w-3.5 h-3.5 text-indigo-400" />
+                                  <Pencil className="w-3.5 h-3.5 text-zinc-300" />
                                   <span>{isEn ? 'Edit workout (resume)' : 'Редактировать тренировку'}</span>
                                 </button>
 
-                                <div className="my-1 border-t border-slate-800" />
+                                <div className="my-1 border-t border-white/[0.07]" />
 
                                 <button
                                   type="button"
@@ -572,23 +566,23 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                         </div>
                       </div>
 
-                      {/* Таблица упражнений как на скриншоте (EXERCISE | SETS | BEST SET) */}
+                      {/* Таблица упражнений */}
                       {summaries.length > 0 && (
-                        <div className="pt-2 border-t border-slate-800/80 space-y-2">
-                          <div className="grid grid-cols-12 text-[10px] font-bold text-slate-500 uppercase tracking-wider pb-1">
+                        <div className="pt-2 border-t border-white/[0.07] space-y-2">
+                          <div className="grid grid-cols-12 text-[10px] font-bold text-zinc-500 uppercase tracking-wider pb-1">
                             <span className="col-span-7">{t('historyModal.exercise')}</span>
                             <span className="col-span-2 text-center">{t('historyModal.sets')}</span>
                             <span className="col-span-3 text-right">{t('historyModal.bestSet')}</span>
                           </div>
 
-                          <div className="space-y-2 divide-y divide-slate-800/30">
+                          <div className="space-y-2 divide-y divide-white/[0.04]">
                             {summaries.map((ex) => (
                               <div
                                 key={ex.exerciseId}
                                 className="grid grid-cols-12 items-center text-xs pt-2 first:pt-0"
                               >
                                 <div className="col-span-7 pr-2">
-                                  <div className="font-semibold text-slate-200 group-hover:text-white truncate">
+                                  <div className="font-semibold text-zinc-200 group-hover:text-white truncate">
                                     {ex.name}
                                   </div>
                                   {ex.isPR && (
@@ -599,17 +593,17 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                                   )}
                                 </div>
 
-                                <div className="col-span-2 text-center text-slate-400 font-medium">
+                                <div className="col-span-2 text-center text-zinc-400 font-medium tabular-nums">
                                   {ex.totalSets}
                                 </div>
 
-                                <div className="col-span-3 text-right text-slate-200 font-bold">
+                                <div className="col-span-3 text-right text-zinc-100 font-bold tabular-nums">
                                   {ex.bestSetWeight > 0 ? (
                                     <span>
                                       {ex.bestSetWeight} {isEn ? 'kg' : 'кг'} × {ex.bestSetReps || 1}
                                     </span>
                                   ) : (
-                                    <span className="text-slate-500">—</span>
+                                    <span className="text-zinc-500">—</span>
                                   )}
                                 </div>
                               </div>
@@ -622,17 +616,17 @@ export const WorkoutHistoryModal: React.FC<WorkoutHistoryModalProps> = ({
                 })}
               </div>
             ) : (
-              <div className="bg-[#18191e] border border-slate-800 rounded-3xl p-8 text-center space-y-3">
-                <Dumbbell className="w-10 h-10 text-slate-600 mx-auto" />
+              <div className="bg-[#14161B] border border-white/[0.07] rounded-3xl p-8 text-center space-y-3">
+                <Dumbbell className="w-10 h-10 text-zinc-600 mx-auto" />
                 <h5 className="text-sm font-bold text-white">{t('historyModal.noWorkoutsOnDay')}</h5>
-                <p className="text-xs text-slate-400 max-w-xs mx-auto">
+                <p className="text-xs text-zinc-400 max-w-xs mx-auto">
                   {t('historyModal.selectDayWithMark')}
                 </p>
                 {selectedDayKey && (
                   <button
                     type="button"
                     onClick={() => setSelectedDayKey(null)}
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-400 transition"
+                    className="px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-bold text-[#D4FF33] transition"
                   >
                     {t('historyModal.showAllWorkoutsBtn')}
                   </button>

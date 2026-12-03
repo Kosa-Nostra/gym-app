@@ -89,13 +89,13 @@ export const RegisterForm: React.FC = () => {
 
       <div className="grid grid-cols-2 gap-3 pt-1">
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
             {isEn ? 'Progression Rate' : 'Скорость прогрессии'}
           </label>
           <select
             value={sensitivityK}
             onChange={(e) => setSensitivityK(Number(e.target.value))}
-            className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full px-3 py-2.5 bg-[#111318] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 focus:outline-none focus:ring-2 focus:border-[#D4FF33]/70 focus:ring-[#D4FF33]/15"
           >
             <option value={0.025}>{isEn ? '0.025 (Advanced athlete)' : '0.025 (Опытный атлет)'}</option>
             <option value={0.030}>{isEn ? '0.030 (Standard, recommended)' : '0.030 (Стандартный, рекомендован)'}</option>
@@ -105,13 +105,13 @@ export const RegisterForm: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
             {isEn ? 'Plate step (kg)' : 'Шаг дисков (кг)'}
           </label>
           <select
             value={weightStep}
             onChange={(e) => setWeightStep(Number(e.target.value))}
-            className="w-full px-3 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full px-3 py-2.5 bg-[#111318] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 focus:outline-none focus:ring-2 focus:border-[#D4FF33]/70 focus:ring-[#D4FF33]/15"
           >
             <option value={1.25}>1.25 {isEn ? 'kg' : 'кг'}</option>
             <option value={2.50}>2.50 {isEn ? 'kg' : 'кг'}</option>
@@ -133,9 +133,9 @@ export const RegisterForm: React.FC = () => {
 
       <GoogleLoginButton label={t('auth.orGoogleRegister', 'или продолжить с Google')} />
 
-      <p className="text-center text-xs text-slate-400 mt-4">
+      <p className="text-center text-xs text-zinc-400 mt-4">
         {t('auth.hasAccount', 'Уже есть аккаунт?')}{' '}
-        <Link to="/login" className="text-indigo-400 hover:text-indigo-300 font-semibold underline underline-offset-4">
+        <Link to="/login" className="text-[#D4FF33] hover:text-[#E2FF66] font-semibold underline underline-offset-4">
           {t('auth.login', 'Войти')}
         </Link>
       </p>

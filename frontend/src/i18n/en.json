@@ -53,7 +53,13 @@
     "tonnage": "Tonnage: {{value}} kg",
     "hardSets": "{{count}} hard sets",
     "readiness": "Readiness: {{score}}/10",
-    "deloadTitle": "Deload week recommended"
+    "deloadTitle": "Deload week recommended",
+    "bodySignal": "Body Signal",
+    "optimalSignal": "Ready to push",
+    "bodyWeight": "Body weight",
+    "comingSoon": "Coming soon",
+    "volume7d": "Volume lifted (7d)",
+    "sessionsCount7d": "{{count}} workouts this week"
   },
   "historyModal": {
     "titleTrain": "Train",

@@ -43,18 +43,18 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-black text-white tracking-tight">{t('profile.profileTitle')}</h2>
-        <p className="text-xs text-slate-400 mt-1">
+        <h2 className="text-2xl font-extrabold text-white tracking-tight">{t('profile.profileTitle')}</h2>
+        <p className="text-xs text-zinc-400 mt-1">
           {t('profile.profileSubtitle')}
         </p>
       </div>
 
       {/* Инфо карточка */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex items-center justify-between">
+      <div className="bg-[#14161B] border border-white/[0.08] rounded-3xl p-5 flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-lg border border-indigo-500/30 overflow-hidden">
+          <div className="w-12 h-12 rounded-2xl bg-[#D4FF33]/15 text-[#D4FF33] flex items-center justify-center font-extrabold text-lg border border-[#D4FF33]/30 overflow-hidden">
             {user?.avatar_url ? (
               <img
                 src={user.avatar_url}
@@ -68,9 +68,9 @@ export const ProfilePage: React.FC = () => {
           </div>
           <div>
             <h3 className="text-base font-bold text-white">{user?.full_name}</h3>
-            <p className="text-xs text-slate-400">{user?.email}</p>
+            <p className="text-xs text-zinc-400">{user?.email}</p>
             {user?.oauth_provider && (
-              <span className="inline-flex items-center gap-1 mt-1 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-indigo-300 border border-indigo-500/30">
+              <span className="inline-flex items-center gap-1 mt-1 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/[0.06] text-[#D4FF33] border border-[#D4FF33]/25">
                 {t('profile.authViaGoogle')}
               </span>
             )}
@@ -83,9 +83,9 @@ export const ProfilePage: React.FC = () => {
       </div>
 
       {/* Настройки авторегуляции */}
-      <form onSubmit={handleSave} className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-        <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
-          <Sliders className="w-4 h-4 text-indigo-400" />
+      <form onSubmit={handleSave} className="bg-[#14161B] border border-white/[0.08] rounded-3xl p-5 space-y-4">
+        <div className="flex items-center gap-2 pb-3 border-b border-white/[0.07]">
+          <Sliders className="w-4 h-4 text-[#D4FF33]" />
           <h3 className="text-sm font-bold text-white">{t('profile.algorithmParams')}</h3>
         </div>
 
@@ -98,38 +98,38 @@ export const ProfilePage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
               {t('profile.progressionRate')}
             </label>
             <select
               value={sensitivityK}
               onChange={(e) => setSensitivityK(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 bg-[#0D0E12] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 focus:outline-none focus:border-[#D4FF33]"
             >
               <option value={0.025}>{t('profile.advancedAthlete')}</option>
               <option value={0.030}>{t('profile.standardAthlete')}</option>
               <option value={0.040}>{t('profile.intermediateAthlete')}</option>
               <option value={0.050}>{t('profile.fastProgression')}</option>
             </select>
-            <p className="text-[10px] text-slate-500 mt-1">
+            <p className="text-[10px] text-zinc-500 mt-1">
               {t('profile.progressionRateHelp')}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
               {t('profile.weightStepTitle')}
             </label>
             <select
               value={weightStep}
               onChange={(e) => setWeightStep(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 bg-[#0D0E12] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 focus:outline-none focus:border-[#D4FF33]"
             >
               <option value={1.25}>{t('profile.stepMicro')}</option>
               <option value={2.50}>{t('profile.stepStandard')}</option>
               <option value={5.00}>{t('profile.stepHeavy')}</option>
             </select>
-            <p className="text-[10px] text-slate-500 mt-1">
+            <p className="text-[10px] text-zinc-500 mt-1">
               {t('profile.weightRoundHelp')}
             </p>
           </div>
@@ -141,10 +141,10 @@ export const ProfilePage: React.FC = () => {
             size="sm"
             variant="primary"
             isLoading={isSaving}
-            className="rounded-xl"
+            className="rounded-full"
           >
             {isSaved ? (
-              <span className="flex items-center gap-1.5 text-emerald-200">
+              <span className="flex items-center gap-1.5">
                 <Check className="w-4 h-4" />
                 {t('profile.saved')}
               </span>
@@ -154,24 +154,24 @@ export const ProfilePage: React.FC = () => {
           </Button>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">{t('profile.language')}:</span>
+            <span className="text-xs text-zinc-400">{t('profile.language')}:</span>
             <LanguageSwitcher />
           </div>
         </div>
       </form>
 
       {/* Выход из системы */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex items-center justify-between">
+      <div className="bg-[#14161B] border border-white/[0.08] rounded-3xl p-5 flex items-center justify-between">
         <div>
           <h4 className="text-xs font-bold text-white">{t('profile.userSession')}</h4>
-          <p className="text-[10px] text-slate-500">{t('profile.logoutHelp')}</p>
+          <p className="text-[10px] text-zinc-500">{t('profile.logoutHelp')}</p>
         </div>
 
         <Button
           size="sm"
           variant="danger"
           onClick={handleLogout}
-          className="rounded-xl"
+          className="rounded-full"
         >
           <LogOut className="w-3.5 h-3.5 mr-1.5" />
           {t('auth.logout')}

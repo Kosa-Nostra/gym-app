@@ -11,7 +11,7 @@ export const FatigueIndicator: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 text-xs text-slate-500 text-center">
+      <div className="p-4 rounded-3xl bg-[#14161B] border border-white/[0.07] text-xs text-zinc-500 text-center">
         {isEn ? 'Analyzing fatigue index...' : 'Анализ индекса утомления...'}
       </div>
     );
@@ -20,14 +20,14 @@ export const FatigueIndicator: React.FC = () => {
   const needsDeload = fatigue?.needs_deload ?? false;
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+    <div className="bg-[#14161B] border border-white/[0.08] rounded-3xl p-4 sm:p-5 space-y-4 shadow-lg">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
           <div
-            className={`w-9 h-9 rounded-2xl flex items-center justify-center ${
+            className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
               needsDeload
-                ? 'bg-amber-500/15 text-amber-400'
-                : 'bg-emerald-500/15 text-emerald-400'
+                ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                : 'bg-[#D4FF33]/12 text-[#D4FF33] border border-[#D4FF33]/30'
             }`}
           >
             {needsDeload ? (
@@ -37,10 +37,10 @@ export const FatigueIndicator: React.FC = () => {
             )}
           </div>
           <div>
-            <h3 className="text-base font-bold text-white leading-tight">
-              {isEn ? 'Fatigue Status & Deload' : 'Статус утомления & Deload'}
+            <h3 className="text-base font-extrabold text-white tracking-tight leading-tight">
+              {isEn ? 'Body Signal & Fatigue' : 'Сигнал тела & Утомление'}
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400 mt-0.5">
               {isEn ? 'Monitoring cumulative CNS & muscular fatigue' : 'Мониторинг кумулятивного стресса ЦНС и мышц'}
             </p>
           </div>
@@ -49,53 +49,64 @@ export const FatigueIndicator: React.FC = () => {
         {needsDeload ? (
           <Badge variant="warning">{isEn ? 'Deload Required' : 'Требуется Deload'}</Badge>
         ) : (
-          <Badge variant="success">{isEn ? 'Recovery Normal' : 'Восстановление в норме'}</Badge>
+          <Badge variant="primary">{isEn ? 'Recovery Normal' : 'В норме'}</Badge>
         )}
       </div>
 
       {/* Метрики */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase">
-            <Activity className="w-3.5 h-3.5 text-indigo-400" />
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="p-3 rounded-2xl bg-[#0D0E12] border border-white/[0.06] space-y-1">
+          <div className="flex items-center gap-1.5 text-[10px] text-zinc-400 font-bold uppercase tracking-wider">
+            <Activity className="w-3.5 h-3.5 text-[#D4FF33]" />
             <span>{isEn ? 'Average ΔRPE' : 'Среднее ΔRPE'}</span>
           </div>
-          <div className="text-sm font-black text-white">
+          <div className="text-lg font-extrabold text-white tabular-nums">
             {fatigue?.avg_delta_rpe !== null && fatigue?.avg_delta_rpe !== undefined
-              ? (fatigue.avg_delta_rpe > 0 ? `+${fatigue.avg_delta_rpe}` : `${fatigue.avg_delta_rpe}`)
+              ? fatigue.avg_delta_rpe > 0
+                ? `+${fatigue.avg_delta_rpe}`
+                : `${fatigue.avg_delta_rpe}`
               : '0.0'}
           </div>
-          <p className="text-[10px] text-slate-500">{isEn ? 'Deload threshold: ≥ +0.75' : 'Порог делода: ≥ +0.75'}</p>
+          <p className="text-[10px] text-zinc-500">{isEn ? 'Threshold: ≥ +0.75' : 'Порог: ≥ +0.75'}</p>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase">
+        <div className="p-3 rounded-2xl bg-[#0D0E12] border border-white/[0.06] space-y-1">
+          <div className="flex items-center gap-1.5 text-[10px] text-zinc-400 font-bold uppercase tracking-wider">
             <BatteryCharging className="w-3.5 h-3.5 text-emerald-400" />
             <span>{isEn ? 'e1RM Drop' : 'Падение e1RM'}</span>
           </div>
-          <div className="text-sm font-black text-white">
+          <div className="text-lg font-extrabold text-white tabular-nums">
             {fatigue?.e1rm_drop_pct !== null && fatigue?.e1rm_drop_pct !== undefined
               ? `${fatigue.e1rm_drop_pct}%`
               : '0.0%'}
           </div>
-          <p className="text-[10px] text-slate-500">{isEn ? 'Deload threshold: ≥ 4.5%' : 'Порог делода: ≥ 4.5%'}</p>
+          <p className="text-[10px] text-zinc-500">{isEn ? 'Threshold: ≥ 4.5%' : 'Порог: ≥ 4.5%'}</p>
         </div>
       </div>
 
-      {/* Рекомендации и сработавшие триггеры */}
+      {/* Рекомендации */}
       <div
         className={`p-3.5 rounded-2xl border text-xs leading-relaxed ${
           needsDeload
             ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
-            : 'bg-slate-950/40 border-slate-800/80 text-slate-300'
+            : 'bg-[#0D0E12] border-white/[0.06] text-zinc-300'
         }`}
       >
-        <div className="font-bold text-white mb-1">{isEn ? 'Algorithm Recommendation:' : 'Рекомендация алгоритма:'}</div>
-        <p>{fatigue?.recommendation || (isEn ? 'Continue training according to current periodization.' : 'Продолжайте тренироваться по текущей периодизации.')}</p>
+        <div className="font-bold text-white mb-1">
+          {isEn ? 'Algorithm Signal:' : 'Сигнал алгоритма:'}
+        </div>
+        <p>
+          {fatigue?.recommendation ||
+            (isEn
+              ? 'Continue training according to current periodization.'
+              : 'Продолжайте тренироваться по текущей периодизации.')}
+        </p>
 
         {fatigue?.triggers && fatigue.triggers.length > 0 && (
           <div className="mt-2.5 pt-2 border-t border-amber-500/20 space-y-1">
-            <span className="font-semibold text-amber-300">{isEn ? 'Triggered Deload Flags:' : 'Сработавшие триггеры:'}</span>
+            <span className="font-semibold text-amber-300">
+              {isEn ? 'Triggered Deload Flags:' : 'Сработавшие триггеры:'}
+            </span>
             <ul className="list-disc list-inside text-[11px] space-y-0.5 text-amber-200/90">
               {fatigue.triggers.map((trigger, idx) => (
                 <li key={idx}>{trigger}</li>
@@ -107,4 +118,3 @@ export const FatigueIndicator: React.FC = () => {
     </div>
   );
 };
-

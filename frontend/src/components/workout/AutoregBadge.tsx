@@ -27,11 +27,14 @@ export const AutoregBadge: React.FC<AutoregBadgeProps> = ({
     return null;
   }
 
-  const weightDiff = currentWeight !== null && currentWeight !== undefined ? roundToTwo(recommendedWeight - currentWeight) : 0;
-
   function roundToTwo(num: number) {
     return Math.round(num * 100) / 100;
   }
+
+  const weightDiff =
+    currentWeight !== null && currentWeight !== undefined
+      ? roundToTwo(recommendedWeight - currentWeight)
+      : 0;
 
   const isUp = weightDiff > 0;
   const isDown = weightDiff < 0;
@@ -40,19 +43,19 @@ export const AutoregBadge: React.FC<AutoregBadgeProps> = ({
   return (
     <div
       className={clsx(
-        'inline-flex flex-col p-2.5 rounded-xl border text-xs transition animate-in fade-in duration-200',
+        'inline-flex flex-col p-2.5 rounded-2xl border text-xs transition animate-in fade-in duration-200',
         isDown && 'bg-rose-500/10 border-rose-500/30 text-rose-300',
-        isUp && 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
-        isSame && 'bg-slate-800/80 border-slate-700 text-slate-300',
+        isUp && 'bg-[#D4FF33]/10 border-[#D4FF33]/30 text-[#D4FF33]',
+        isSame && 'bg-[#1C1F26] border-white/[0.08] text-zinc-300',
         className
       )}
     >
       <div className="flex items-center gap-1.5 font-bold">
-        {isUp && <ArrowUpRight className="w-4 h-4 text-emerald-400 shrink-0" />}
+        {isUp && <ArrowUpRight className="w-4 h-4 text-[#D4FF33] shrink-0" />}
         {isDown && <ArrowDownRight className="w-4 h-4 text-rose-400 shrink-0" />}
-        {isSame && <Minus className="w-4 h-4 text-slate-400 shrink-0" />}
+        {isSame && <Minus className="w-4 h-4 text-zinc-400 shrink-0" />}
 
-        <span>
+        <span className="tabular-nums">
           {isUp && `+${weightDiff} ${isEn ? 'kg' : 'кг'}`}
           {isDown && `${weightDiff} ${isEn ? 'kg' : 'кг'}`}
           {isSame && (isEn ? 'No change' : 'Без изменений')}
@@ -61,9 +64,9 @@ export const AutoregBadge: React.FC<AutoregBadgeProps> = ({
         </span>
       </div>
 
-      <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-2">
+      <div className="text-[10px] text-zinc-400 mt-1 flex items-center gap-2 tabular-nums">
         <span>ΔRPE: {deltaRpe > 0 ? `+${deltaRpe}` : deltaRpe}</span>
-        {e1rm && <span>• e1RM: {e1rm} {isEn ? 'kg' : 'кг'}</span>}
+        {e1rm && <span>· e1RM: {e1rm} {isEn ? 'kg' : 'кг'}</span>}
       </div>
 
       {deloadWarning && (

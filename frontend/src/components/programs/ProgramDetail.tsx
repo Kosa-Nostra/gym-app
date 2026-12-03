@@ -46,7 +46,7 @@ export const ProgramDetail: React.FC = () => {
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate('/programs')}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{isEn ? 'All programs' : 'Все программы'}</span>
@@ -57,7 +57,7 @@ export const ProgramDetail: React.FC = () => {
             size="sm"
             variant="outline"
             onClick={() => navigate(`/programs/${id}/edit`)}
-            className="rounded-xl"
+            className="rounded-full"
           >
             <Edit3 className="w-3.5 h-3.5 mr-1.5" />
             {t('programs.edit')}
@@ -65,22 +65,28 @@ export const ProgramDetail: React.FC = () => {
 
           <button
             onClick={handleDelete}
-            className="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition text-xs flex items-center gap-1.5 cursor-pointer"
+            className="p-2 rounded-full bg-white/[0.04] hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400 transition text-xs flex items-center gap-1.5 cursor-pointer"
             title={t('programs.delete')}
           >
             <Trash2 className="w-4 h-4" />
-            <span className="hidden sm:inline">{t('programs.delete')}</span>
           </button>
         </div>
       </div>
 
-      {/* Инфо-блок */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3 shadow-xl">
-        <div className="flex items-start justify-between gap-3">
+      {/* Инфо-блок программы с тёмной фото-подложкой */}
+      <div className="relative overflow-hidden bg-[#14161B] border border-white/[0.09] rounded-3xl p-5 space-y-3 shadow-xl">
+        <img
+          src="/images/prog-dips-bw.jpg"
+          alt=""
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-25 blur-[2px]"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#090A0C] via-[#090A0C]/85 to-[#090A0C]/50" />
+
+        <div className="relative z-10 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-black text-white">{program.title}</h2>
+            <h2 className="text-xl font-extrabold text-white tracking-tight">{program.title}</h2>
             {program.description && (
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+              <p className="text-xs text-zinc-300 mt-1 leading-relaxed">
                 {program.description}
               </p>
             )}
@@ -90,21 +96,21 @@ export const ProgramDetail: React.FC = () => {
           </Badge>
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-slate-400 pt-2 border-t border-slate-800">
+        <div className="relative z-10 flex items-center gap-4 text-xs text-zinc-300 pt-2 border-t border-white/[0.08] tabular-nums">
           <span className="flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-slate-500" />
+            <Calendar className="w-4 h-4 text-zinc-400" />
             <span>{program.microcycles_count} {isEn ? 'microcycles' : 'микроциклов'}</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-indigo-400" />
+            <Layers className="w-4 h-4 text-[#D4FF33]" />
             <span>{program.workouts?.length || 0} {isEn ? 'workout days' : 'тренировочных дней'}</span>
           </span>
         </div>
       </div>
 
       {/* Список тренировочных дней */}
-      <div className="space-y-4">
-        <h3 className="text-base font-bold text-white">{isEn ? 'Workout Days' : 'Тренировочные дни'}</h3>
+      <div className="space-y-3.5">
+        <h3 className="text-base font-extrabold text-white tracking-tight">{isEn ? 'Workout Days' : 'Тренировочные дни'}</h3>
 
         {program.workouts && program.workouts.length > 0 ? (
           program.workouts.map((workout) => (
@@ -112,7 +118,7 @@ export const ProgramDetail: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-bold text-white">{workout.title}</h4>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-zinc-400 tabular-nums">
                     {isEn ? 'Day' : 'День'} {workout.day_number} • {workout.workout_exercises?.length || 0} {isEn ? 'exercises' : 'упражнений'}
                   </p>
                 </div>
@@ -121,7 +127,7 @@ export const ProgramDetail: React.FC = () => {
                   size="sm"
                   variant="primary"
                   onClick={() => handleStartWorkout(workout.id)}
-                  className="rounded-xl"
+                  className="rounded-full"
                 >
                   <Play className="w-3.5 h-3.5 mr-1 fill-current" />
                   {isEn ? 'Start' : 'Начать'}
@@ -129,13 +135,13 @@ export const ProgramDetail: React.FC = () => {
               </div>
 
               {/* Упражнения дня */}
-              <div className="divide-y divide-slate-800/60 pt-2 border-t border-slate-800/80">
+              <div className="divide-y divide-white/[0.06] pt-2 border-t border-white/[0.07]">
                 {workout.workout_exercises?.map((we) => (
                   <div key={we.id} className="py-2 flex items-center justify-between text-xs">
-                    <span className="text-slate-200 font-medium">
+                    <span className="text-zinc-200 font-medium">
                       {we.exercise_name || (isEn ? 'Exercise' : 'Упражнение')}
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-zinc-400 tabular-nums">
                       {we.target_sets_count} × {we.target_reps} @ RPE {we.target_rpe}
                     </span>
                   </div>
@@ -144,7 +150,7 @@ export const ProgramDetail: React.FC = () => {
             </Card>
           ))
         ) : (
-          <p className="text-xs text-slate-500">{isEn ? 'No workout days in this program' : 'В программе нет тренировочных дней'}</p>
+          <p className="text-xs text-zinc-500">{isEn ? 'No workout days in this program' : 'В программе нет тренировочных дней'}</p>
         )}
       </div>
     </div>

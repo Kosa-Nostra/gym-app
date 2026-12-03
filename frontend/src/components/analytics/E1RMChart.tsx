@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -27,17 +27,14 @@ export const E1RMChart: React.FC = () => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [period, setPeriod] = useState<string>('90d');
 
-  // Находим последнее выполненное упражнение из истории тренировок
   const lastPerformedExerciseId = React.useMemo(() => {
     if (!history || !Array.isArray(history)) return null;
     for (const session of history) {
       if (!session.sets || session.sets.length === 0) continue;
-      // Ищем завершённые подходы в обратном хронологическом порядке
       const completedSets = [...session.sets].reverse().filter((s) => s.is_completed);
       if (completedSets.length > 0 && completedSets[0].exercise_id) {
         return completedSets[0].exercise_id;
       }
-      // Если явных completed нет, берем последний сет сессии
       const lastSet = session.sets[session.sets.length - 1];
       if (lastSet?.exercise_id) {
         return lastSet.exercise_id;
@@ -46,7 +43,6 @@ export const E1RMChart: React.FC = () => {
     return null;
   }, [history]);
 
-  // Приоритет: выбор пользователя -> последнее выполненное упражнение -> первое в каталоге
   const currentExId = selectedExerciseId || lastPerformedExerciseId || exercises?.[0]?.id;
   const currentExercise = exercises?.find((e) => e.id === currentExId) || exercises?.[0];
   const isDefaultLast = !selectedExerciseId && Boolean(lastPerformedExerciseId);
@@ -62,35 +58,32 @@ export const E1RMChart: React.FC = () => {
   }));
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
+    <div className="bg-[#14161B] border border-white/[0.08] rounded-3xl p-4 sm:p-5 space-y-4 shadow-lg">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-white">{t('analytics.e1rmTitle')}</h3>
-          <p className="text-xs text-slate-400">
-            {t('analytics.e1rmSubtitle')}
-          </p>
+          <h3 className="text-base font-extrabold text-white tracking-tight">{t('analytics.e1rmTitle')}</h3>
+          <p className="text-xs text-zinc-400 mt-0.5">{t('analytics.e1rmSubtitle')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Кнопка выбора упражнения через всплывающий каталог */}
           <button
             type="button"
             onClick={() => setIsPickerOpen(true)}
-            className="px-3 py-1.5 bg-slate-950 border border-slate-800 hover:border-indigo-500 rounded-xl text-xs text-slate-200 flex items-center gap-2 group transition cursor-pointer max-w-[280px] shadow-sm"
+            className="px-3 py-2 bg-[#0D0E12] border border-white/[0.09] hover:border-[#D4FF33]/50 rounded-2xl text-xs text-zinc-200 flex items-center gap-2 group transition cursor-pointer max-w-[280px]"
             title={t('analytics.selectExercise')}
           >
-            <Dumbbell className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <Dumbbell className="w-3.5 h-3.5 text-[#D4FF33] shrink-0" />
             <div className="truncate text-left flex-1 min-w-0">
-              <div className="font-semibold text-white group-hover:text-indigo-300 truncate flex items-center gap-1.5">
+              <div className="font-semibold text-white group-hover:text-[#D4FF33] truncate flex items-center gap-1.5">
                 <span className="truncate">{currentExercise?.name || t('analytics.selectExercise')}</span>
                 {isDefaultLast && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-normal shrink-0">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#D4FF33]/15 text-[#D4FF33] font-bold shrink-0">
                     {t('analytics.latestBadge')}
                   </span>
                 )}
               </div>
               {currentExercise && (
-                <div className="text-[10px] text-slate-400 truncate flex items-center gap-1">
+                <div className="text-[10px] text-zinc-500 truncate flex items-center gap-1">
                   <span>
                     {getEquipmentLabel(
                       getExerciseEquipment(currentExercise.name, currentExercise.description),
@@ -98,23 +91,21 @@ export const E1RMChart: React.FC = () => {
                     )}
                   </span>
                   <span>•</span>
-                  <span>
-                    {getMuscleLabel(currentExercise.primary_muscle, i18n.language)}
-                  </span>
+                  <span>{getMuscleLabel(currentExercise.primary_muscle, i18n.language)}</span>
                 </div>
               )}
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0 group-hover:text-slate-300 transition-colors ml-1" />
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-500 shrink-0 group-hover:text-zinc-200 transition-colors ml-1" />
           </button>
 
           {/* Период */}
-          <div className="flex bg-slate-950 border border-slate-800 rounded-xl p-0.5 text-xs">
+          <div className="flex bg-[#0D0E12] border border-white/[0.08] rounded-full p-0.5 text-xs">
             {['30d', '90d', '180d'].map((p) => (
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`px-2.5 py-1 rounded-lg font-medium transition ${
-                  period === p ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+                className={`px-3 py-1 rounded-full font-bold transition cursor-pointer ${
+                  period === p ? 'bg-[#D4FF33] text-[#090A0C]' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {p}
@@ -125,61 +116,72 @@ export const E1RMChart: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="h-64 flex items-center justify-center text-xs text-slate-500">
+        <div className="h-64 flex items-center justify-center text-xs text-zinc-500">
           {isEn ? 'Loading trend...' : 'Загрузка тренда...'}
         </div>
       ) : chartPoints.length > 0 ? (
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartPoints} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} />
-              <YAxis stroke="#64748b" fontSize={11} domain={['auto', 'auto']} tickLine={false} />
+            <AreaChart data={chartPoints} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="limeE1RMGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#D4FF33" stopOpacity={0.32} />
+                  <stop offset="95%" stopColor="#D4FF33" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <XAxis dataKey="date" stroke="#71717a" fontSize={11} tickLine={false} />
+              <YAxis stroke="#71717a" fontSize={11} domain={['auto', 'auto']} tickLine={false} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0f172a',
-                  borderColor: '#334155',
-                  borderRadius: '12px',
+                  backgroundColor: '#14161B',
+                  borderColor: 'rgba(255,255,255,0.12)',
+                  borderRadius: '16px',
                   fontSize: '12px',
-                  color: '#f8fafc',
+                  color: '#f4f4f5',
                 }}
                 formatter={(val: any) => [`${val} ${isEn ? 'kg' : 'кг'}`, 'e1RM']}
                 labelFormatter={(label) => `${isEn ? 'Date' : 'Дата'}: ${label}`}
               />
-              <Line
+              <Area
                 type="monotone"
                 dataKey="e1rm"
-                stroke="#6366f1"
+                stroke="#D4FF33"
                 strokeWidth={3}
-                dot={{ fill: '#6366f1', r: 4 }}
-                activeDot={{ r: 6, fill: '#818cf8' }}
+                fillOpacity={1}
+                fill="url(#limeE1RMGrad)"
+                dot={{ fill: '#D4FF33', r: 4, strokeWidth: 0 }}
+                activeDot={{ r: 6, fill: '#E2FF66', stroke: '#090A0C', strokeWidth: 2 }}
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="h-64 flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-slate-950/40 border border-dashed border-slate-800 text-xs text-slate-400 space-y-1">
-          <p className="font-semibold text-slate-300">
+        <div className="h-64 flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-[#0D0E12] border border-dashed border-white/[0.08] text-xs text-zinc-400 space-y-1">
+          <p className="font-bold text-zinc-200">
             {isEn ? 'No data for selected exercise' : 'Нет данных для выбранного упражнения'}
           </p>
-          <p>{isEn ? 'Complete at least one working set to record e1RM' : 'Завершите хотя бы один рабочий подход, чтобы зафиксировать e1RM'}</p>
+          <p>
+            {isEn
+              ? 'Complete at least one working set to record e1RM'
+              : 'Завершите хотя бы один рабочий подход, чтобы зафиксировать e1RM'}
+          </p>
         </div>
       )}
 
       {trendData && trendData.best_e1rm && (
-        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60 text-xs">
+        <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/[0.07] text-xs tabular-nums">
           <div>
-            <span className="text-slate-400">{isEn ? 'Current e1RM:' : 'Текущий e1RM:'}</span>{' '}
+            <span className="text-zinc-400">{isEn ? 'Current e1RM:' : 'Текущий e1RM:'}</span>{' '}
             <strong className="text-white">{trendData.current_e1rm} {isEn ? 'kg' : 'кг'}</strong>
           </div>
           <div>
-            <span className="text-slate-400">{isEn ? 'Record e1RM:' : 'Рекордный e1RM:'}</span>{' '}
-            <strong className="text-indigo-400">{trendData.best_e1rm} {isEn ? 'kg' : 'кг'}</strong>
+            <span className="text-zinc-400">{isEn ? 'Record e1RM:' : 'Рекордный e1RM:'}</span>{' '}
+            <strong className="text-[#D4FF33]">{trendData.best_e1rm} {isEn ? 'kg' : 'кг'}</strong>
           </div>
         </div>
       )}
 
-      {/* Модальное окно каталога упражнений с поиском, фильтрами и историей */}
       <ExercisePickerModal
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
@@ -191,4 +193,3 @@ export const E1RMChart: React.FC = () => {
     </div>
   );
 };
-

@@ -64,7 +64,7 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
           window.google.accounts.id.renderButton(buttonRef.current, {
             theme: 'filled_black',
             size: 'large',
-            shape: 'rectangular',
+            shape: 'pill',
             text: 'continue_with',
             width: 320,
             locale: 'ru',
@@ -93,34 +93,34 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
 
   return (
     <div className="w-full space-y-3 pt-2">
-      <div className="relative flex items-center justify-center">
-        <div className="border-t border-slate-800 w-full" />
-        <span className="bg-slate-950 px-3 text-[11px] font-medium text-slate-500 uppercase tracking-wider shrink-0">
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-white/[0.1]" />
+        <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider shrink-0">
           {label}
         </span>
-        <div className="border-t border-slate-800 w-full" />
+        <div className="h-px flex-1 bg-white/[0.1]" />
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+        <div className="flex items-start gap-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {isLoading && (
-        <div className="flex items-center justify-center gap-2 py-3 text-xs text-indigo-400 font-medium">
+        <div className="flex items-center justify-center gap-2 py-3 text-xs text-[#D4FF33] font-medium">
           <Loader2 className="w-4 h-4 animate-spin" />
-          <span>Авторизация через Google...</span>
+          <span>Google...</span>
         </div>
       )}
 
       <div className="flex justify-center w-full min-h-[44px]">
         <div ref={buttonRef} className="w-full flex justify-center" />
         {!isScriptReady && !isLoading && (
-          <div className="w-full py-2.5 px-4 bg-slate-900 border border-slate-800 rounded-xl text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+          <div className="w-full py-2.5 px-4 bg-[#111318] border border-white/[0.08] rounded-full text-center text-xs text-zinc-400 flex items-center justify-center gap-2">
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            <span>Загрузка Google Sign-In...</span>
+            <span>Google Sign-In...</span>
           </div>
         )}
       </div>

@@ -221,10 +221,10 @@ export const ProgramForm: React.FC = () => {
       </div>
 
       {/* Основные параметры программы */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
+      <div className="bg-[#14161B] border border-white/[0.08] rounded-3xl p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2">
-          {isEditMode && <Edit3 className="w-4 h-4 text-indigo-400" />}
-          <h3 className="text-base font-bold text-white">
+          {isEditMode && <Edit3 className="w-4 h-4 text-[#D4FF33]" />}
+          <h3 className="text-base font-extrabold text-white tracking-tight">
             {isEditMode
               ? (isEn ? 'Edit Program' : 'Редактирование программы')
               : (isEn ? 'New Program Settings' : 'Параметры новой программы')}
@@ -241,13 +241,13 @@ export const ProgramForm: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
               {t('programs.periodization')}
             </label>
             <select
               value={periodization}
               onChange={(e) => setPeriodization(e.target.value as PeriodizationType)}
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 bg-[#0D0E12] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 focus:outline-none focus:border-[#D4FF33]"
             >
               <option value="dup">{isEn ? 'Undulating (DUP)' : 'Волнообразная (DUP)'}</option>
               <option value="linear">{isEn ? 'Linear' : 'Линейная (Linear)'}</option>
@@ -256,7 +256,7 @@ export const ProgramForm: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
               {isEn ? 'Number of microcycles' : 'Количество микроциклов'}
             </label>
             <input
@@ -265,13 +265,13 @@ export const ProgramForm: React.FC = () => {
               max="52"
               value={microcyclesCount}
               onChange={(e) => setMicrocyclesCount(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 bg-[#0D0E12] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 tabular-nums focus:outline-none focus:border-[#D4FF33]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
             {t('programs.description')}
           </label>
           <textarea
@@ -279,7 +279,7 @@ export const ProgramForm: React.FC = () => {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={isEn ? 'Goals, intensity distribution, and rest...' : 'Цели, специфика распределения интенсивности и отдыха...'}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            className="w-full px-3.5 py-2.5 bg-[#0D0E12] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-[#D4FF33]"
           />
         </div>
       </div>
@@ -288,8 +288,8 @@ export const ProgramForm: React.FC = () => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-white">{isEn ? 'Workout Days' : 'Тренировочные дни'}</h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <h3 className="text-base font-extrabold text-white tracking-tight">{isEn ? 'Workout Days' : 'Тренировочные дни'}</h3>
+            <p className="text-xs text-zinc-400 mt-0.5">
               {isEn ? 'Configure exercises, planned sets, reps, and RPE for each day' : 'Настройте упражнения, плановые сеты, повторы и RPE для каждого дня'}
             </p>
           </div>
@@ -298,9 +298,9 @@ export const ProgramForm: React.FC = () => {
             size="sm"
             variant="secondary"
             onClick={addWorkoutDay}
-            className="rounded-xl"
+            className="rounded-full"
           >
-            <Plus className="w-4 h-4 mr-1" />
+            <Plus className="w-4 h-4 mr-1 text-[#D4FF33]" />
             {isEn ? 'Add day' : 'Добавить день'}
           </Button>
         </div>
@@ -308,9 +308,9 @@ export const ProgramForm: React.FC = () => {
         {workouts.map((workout, dayIdx) => (
           <div
             key={dayIdx}
-            className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-lg"
+            className="bg-[#14161B] border border-white/[0.08] rounded-3xl p-4 sm:p-5 space-y-4 shadow-lg"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
               <input
                 type="text"
                 value={workout.title}
@@ -319,7 +319,7 @@ export const ProgramForm: React.FC = () => {
                   updated[dayIdx].title = e.target.value;
                   setWorkouts(updated);
                 }}
-                className="bg-transparent font-bold text-white text-sm focus:outline-none border-b border-dashed border-slate-700 pb-0.5"
+                className="bg-transparent font-bold text-white text-sm focus:outline-none border-b border-dashed border-white/20 focus:border-[#D4FF33] pb-0.5"
                 placeholder={`${isEn ? 'Day' : 'День'} ${dayIdx + 1}`}
               />
 
@@ -327,7 +327,7 @@ export const ProgramForm: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => removeWorkoutDay(dayIdx)}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer"
+                  className="p-1.5 rounded-full text-zinc-500 hover:text-rose-400 hover:bg-white/[0.06] transition cursor-pointer"
                   title={isEn ? 'Delete day' : 'Удалить день'}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -344,53 +344,53 @@ export const ProgramForm: React.FC = () => {
                 return (
                   <div
                     key={exIdx}
-                    className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    className="p-3 rounded-2xl bg-[#0D0E12] border border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                   >
                     <div className="flex-1 min-w-0">
-                      <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                      <label className="block text-[10px] uppercase font-bold text-zinc-500 mb-1">
                         {isEn ? 'Exercise' : 'Упражнение'}
                       </label>
                       <button
                         type="button"
                         onClick={() => openChangeExerciseModal(dayIdx, exIdx)}
-                        className="w-full text-left p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/60 hover:bg-slate-850 transition flex items-center justify-between gap-2 group cursor-pointer"
+                        className="w-full text-left p-2.5 rounded-xl bg-[#14161B] border border-white/[0.08] hover:border-[#D4FF33]/50 transition flex items-center justify-between gap-2 group cursor-pointer"
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="font-semibold text-slate-100 group-hover:text-indigo-300 truncate text-xs flex items-center gap-1.5">
-                            <Dumbbell className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                          <div className="font-semibold text-zinc-100 group-hover:text-[#D4FF33] truncate text-xs flex items-center gap-1.5">
+                            <Dumbbell className="w-3.5 h-3.5 text-[#D4FF33] shrink-0" />
                             <span className="truncate">{currentEx?.name || (isEn ? 'Select exercise' : 'Выберите упражнение')}</span>
                           </div>
-                          <div className="flex items-center gap-1.5 mt-1 text-[10px] text-slate-400">
+                          <div className="flex items-center gap-1.5 mt-1 text-[10px] text-zinc-400">
                             {currentEx ? (
                               <>
-                                <span className="text-slate-300 font-medium">
+                                <span className="text-zinc-300 font-medium">
                                   {getEquipmentLabel(eqType, i18n.language)}
                                 </span>
                                 <span>•</span>
-                                <span className="text-slate-400">
+                                <span className="text-zinc-400">
                                   {getMuscleLabel(currentEx.primary_muscle, i18n.language)}
                                 </span>
                                 {currentEx.is_compound && (
                                   <>
                                     <span>•</span>
-                                    <span className="text-indigo-400 font-semibold">{t('exercisePicker.compound')}</span>
+                                    <span className="text-[#D4FF33] font-semibold">{t('exercisePicker.compound')}</span>
                                   </>
                                 )}
                               </>
                             ) : (
-                              <span className="text-slate-500">{isEn ? 'Click to select' : 'Нажмите, чтобы выбрать'}</span>
+                              <span className="text-zinc-500">{isEn ? 'Click to select' : 'Нажмите, чтобы выбрать'}</span>
                             )}
                           </div>
                         </div>
-                        <span className="text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-slate-300 group-hover:text-white group-hover:bg-indigo-600 transition shrink-0 font-medium">
+                        <span className="text-[11px] px-2.5 py-1 rounded-full bg-white/[0.07] text-zinc-200 group-hover:text-[#090A0C] group-hover:bg-[#D4FF33] transition shrink-0 font-bold">
                           {isEn ? 'Change' : 'Сменить'}
                         </span>
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 sm:w-64">
+                    <div className="grid grid-cols-3 gap-2 sm:w-64 tabular-nums">
                       <div>
-                        <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                        <label className="block text-[10px] uppercase font-bold text-zinc-500 mb-1">
                           {t('programs.sets')}
                         </label>
                         <input
@@ -406,12 +406,12 @@ export const ProgramForm: React.FC = () => {
                               Number(e.target.value)
                             )
                           }
-                          className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-200"
+                          className="w-full px-2 py-1.5 bg-[#14161B] border border-white/[0.08] rounded-xl text-center text-zinc-100 focus:outline-none focus:border-[#D4FF33]"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                        <label className="block text-[10px] uppercase font-bold text-zinc-500 mb-1">
                           {t('programs.reps')}
                         </label>
                         <input
@@ -422,12 +422,12 @@ export const ProgramForm: React.FC = () => {
                           onChange={(e) =>
                             updateExerciseField(dayIdx, exIdx, 'target_reps', Number(e.target.value))
                           }
-                          className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-200"
+                          className="w-full px-2 py-1.5 bg-[#14161B] border border-white/[0.08] rounded-xl text-center text-zinc-100 focus:outline-none focus:border-[#D4FF33]"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                        <label className="block text-[10px] uppercase font-bold text-zinc-500 mb-1">
                           RPE
                         </label>
                         <input
@@ -439,7 +439,7 @@ export const ProgramForm: React.FC = () => {
                           onChange={(e) =>
                             updateExerciseField(dayIdx, exIdx, 'target_rpe', Number(e.target.value))
                           }
-                          className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-center text-indigo-400 font-bold"
+                          className="w-full px-2 py-1.5 bg-[#14161B] border border-white/[0.08] rounded-xl text-center text-[#D4FF33] font-extrabold focus:outline-none focus:border-[#D4FF33]"
                         />
                       </div>
                     </div>
@@ -447,7 +447,7 @@ export const ProgramForm: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => removeExerciseFromDay(dayIdx, exIdx)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition self-end sm:self-center cursor-pointer"
+                      className="p-1.5 rounded-full text-zinc-500 hover:text-rose-400 hover:bg-white/[0.06] transition self-end sm:self-center cursor-pointer"
                       title={isEn ? 'Remove exercise' : 'Удалить упражнение'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -459,7 +459,7 @@ export const ProgramForm: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openAddExerciseModal(dayIdx)}
-                className="w-full py-2.5 rounded-xl border border-dashed border-slate-800 text-xs font-semibold text-slate-400 hover:text-indigo-400 hover:border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer bg-slate-950/30"
+                className="w-full py-2.5 rounded-2xl border border-dashed border-white/[0.12] text-xs font-bold text-zinc-400 hover:text-[#D4FF33] hover:border-[#D4FF33]/40 transition flex items-center justify-center gap-1.5 cursor-pointer bg-[#0D0E12]/50"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Add exercise to this day' : 'Добавить упражнение в этот день'}</span>

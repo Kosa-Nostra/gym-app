@@ -29,9 +29,11 @@ export const RPESelector: React.FC<RPESelectorProps> = ({
 
   return (
     <div className="w-full space-y-2">
-      <div className="flex items-center justify-between text-xs text-slate-400">
-        <span className="font-semibold uppercase tracking-wider">{isEn ? 'RPE Scale' : 'Шкала RPE'}</span>
-        <span className="text-indigo-400 font-bold">
+      <div className="flex items-center justify-between text-xs text-zinc-400">
+        <span className="font-semibold uppercase tracking-wider text-[10px]">
+          {isEn ? 'RPE Scale' : 'Шкала RPE'}
+        </span>
+        <span className="text-[#D4FF33] font-bold">
           {RPE_OPTIONS.find((o) => o.rpe === value)?.rir || (isEn ? 'Select RPE' : 'Выберите RPE')}
         </span>
       </div>
@@ -48,12 +50,19 @@ export const RPESelector: React.FC<RPESelectorProps> = ({
               className={clsx(
                 'flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-150 active:scale-95 cursor-pointer',
                 isSelected
-                  ? 'bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/30'
-                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:border-slate-700'
+                  ? 'bg-[#D4FF33] border-[#D4FF33] text-[#090A0C] shadow-[0_4px_16px_-4px_rgba(212,255,51,0.45)]'
+                  : 'bg-[#14161B] border-white/[0.07] text-zinc-200 hover:bg-[#1C1F26] hover:border-white/[0.15]'
               )}
             >
-              <span className="text-sm font-black tracking-tight">{option.rpe.toFixed(1)}</span>
-              <span className={clsx('text-[9px] font-medium leading-none mt-0.5', isSelected ? 'text-indigo-100' : 'text-slate-500')}>
+              <span className="text-sm font-extrabold tracking-tight tabular-nums">
+                {option.rpe.toFixed(1)}
+              </span>
+              <span
+                className={clsx(
+                  'text-[9px] font-semibold leading-none mt-0.5 tabular-nums',
+                  isSelected ? 'text-[#090A0C]/75' : 'text-zinc-500'
+                )}
+              >
                 RIR {10 - option.rpe}
               </span>
             </button>

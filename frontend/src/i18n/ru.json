@@ -53,7 +53,13 @@
     "tonnage": "Тоннаж: {{value}} кг",
     "hardSets": "{{count}} hard sets",
     "readiness": "Готовность: {{score}}/10",
-    "deloadTitle": "Рекомендуется Deload-неделя"
+    "deloadTitle": "Рекомендуется Deload-неделя",
+    "bodySignal": "Сигнал тела",
+    "optimalSignal": "Готов к прогрессии",
+    "bodyWeight": "Вес тела",
+    "comingSoon": "Скоро",
+    "volume7d": "Тоннаж за 7 дней",
+    "sessionsCount7d": "{{count}} трен. за неделю"
   },
   "historyModal": {
     "titleTrain": "Train",

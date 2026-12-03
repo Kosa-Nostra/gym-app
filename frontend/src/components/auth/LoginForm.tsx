@@ -80,9 +80,9 @@ export const LoginForm: React.FC = () => {
 
       <GoogleLoginButton label={t('auth.orGoogle', 'или войти через Google')} />
 
-      <p className="text-center text-xs text-slate-400 mt-4">
+      <p className="text-center text-xs text-zinc-400 mt-4">
         {t('auth.noAccount', 'Нет аккаунта?')}{' '}
-        <Link to="/register" className="text-indigo-400 hover:text-indigo-300 font-semibold underline underline-offset-4">
+        <Link to="/register" className="text-[#D4FF33] hover:text-[#E2FF66] font-semibold underline underline-offset-4">
           {t('auth.register', 'Регистрация')}
         </Link>
       </p>

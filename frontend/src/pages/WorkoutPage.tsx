@@ -79,7 +79,7 @@ export const WorkoutPage: React.FC = () => {
   // Экран загрузки
   if (isLoadingCompleted) {
     return (
-      <div className="text-center py-20 text-slate-400 text-xs animate-pulse">
+      <div className="text-center py-20 text-zinc-400 text-xs animate-pulse">
         {isEn ? 'Loading workout data...' : 'Загрузка данных тренировки...'}
       </div>
     );
@@ -99,25 +99,37 @@ export const WorkoutPage: React.FC = () => {
   // Меню выбора старта новой тренировки
   if (sessionId === 'new' && (!activeSession || activeSession.is_completed)) {
     return (
-      <div className="text-center py-12 space-y-4 max-w-sm mx-auto">
-        <h3 className="text-base font-bold text-white">{isEn ? 'Start Workout' : 'Старт тренировки'}</h3>
-        <p className="text-xs text-slate-400">
-          {isEn
-            ? 'You can start a workout from a program or launch a free workout session.'
-            : 'Вы можете начать тренировку по готовой программе или запустить свободную тренировку.'}
-        </p>
-        <div className="space-y-2 pt-2">
-          <Button fullWidth onClick={() => navigate('/programs')}>
-            {isEn ? 'Select from Programs' : 'Выбрать из программ'}
-          </Button>
-          <Button fullWidth variant="secondary" onClick={handleStartBlank}>
+      <div className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-[#14161B] p-6 sm:p-8 text-center space-y-5 max-w-md mx-auto mt-6 shadow-2xl">
+        <img
+          src="/images/hero-bench-bw.jpg"
+          alt=""
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-25 blur-[2px]"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090A0C]/75 via-[#090A0C]/85 to-[#090A0C]" />
+
+        <div className="relative z-10 space-y-2">
+          <h3 className="text-xl font-extrabold text-white tracking-tight">
+            {isEn ? 'Start Workout' : 'Старт тренировки'}
+          </h3>
+          <p className="text-xs text-zinc-300 leading-relaxed">
+            {isEn
+              ? 'Choose an existing program day or start an open session and add exercises on the fly.'
+              : 'Выберите тренировочный день из программы или запустите свободную сессию.'}
+          </p>
+        </div>
+
+        <div className="relative z-10 space-y-2.5 pt-1">
+          <Button fullWidth variant="primary" onClick={handleStartBlank}>
             {isEn ? 'Free Workout' : 'Свободная тренировка'}
+          </Button>
+          <Button fullWidth variant="outline" className="backdrop-blur-md" onClick={() => navigate('/programs')}>
+            {isEn ? 'Select from Programs' : 'Выбрать из программ'}
           </Button>
         </div>
       </div>
     );
   }
 
-  return <WorkoutScreen />;
+  return <WorkoutScreen onViewCompleted={(sess) => setCompletedSession(sess)} />;
 };
 
