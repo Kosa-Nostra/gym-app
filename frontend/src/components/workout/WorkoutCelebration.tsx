@@ -64,16 +64,17 @@ const PRESET_BACKDROPS: { id: Exclude<BackdropId, 'custom'>; labelRu: string; la
 
 const CARD_IDS = ['summary', 'record', 'progression', 'muscles', 'streak', 'year'] as const;
 
-/** Случайным образом назначает уникальный стартовый фон каждой карточке карусели. */
+/** Первой карточке всегда назначает «Трек», остальным — случайный фотофон (кроме графита). */
 function createInitialCardBackdrops(): Record<string, BackdropId> {
-  const pool = PRESET_BACKDROPS.filter((b) => b.img);
+  const pool = PRESET_BACKDROPS.filter((b) => b.img && b.id !== 'twilight');
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const initial: Record<string, BackdropId> = {};
-  CARD_IDS.forEach((id, idx) => {
-    initial[id] = pool[idx % pool.length]?.id ?? 'matte';
+  const initial: Record<string, BackdropId> = { summary: 'twilight' };
+  const restIds = CARD_IDS.filter((id) => id !== 'summary');
+  restIds.forEach((id, idx) => {
+    initial[id] = pool[idx % pool.length]?.id ?? 'sprint';
   });
   return initial;
 }
