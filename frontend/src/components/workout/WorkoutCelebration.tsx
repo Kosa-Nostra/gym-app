@@ -63,6 +63,7 @@ const PRESET_BACKDROPS: { id: Exclude<BackdropId, 'custom'>; labelRu: string; la
 ];
 
 const CARD_IDS = ['summary', 'record', 'progression', 'muscles', 'streak', 'year'] as const;
+const YEAR_CELL_SIZE = 'w-2 h-2 sm:w-2.5 sm:h-2.5 md:w-3 md:h-3 lg:w-3.5 lg:h-3.5';
 
 /** Первой карточке всегда назначает «Трек», остальным — случайный фотофон (кроме графита). */
 function createInitialCardBackdrops(): Record<string, BackdropId> {
@@ -963,30 +964,33 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
             {card.id === 'year' && (
               <>
                 <div className="relative z-10 flex-1 flex flex-col justify-center">
-                  <div className="w-fit max-w-full mx-auto space-y-3">
+                  <div className="w-fit max-w-full mx-auto space-y-3 md:space-y-4">
                     <div>
-                      <div className="text-xl font-extrabold text-white tracking-tight leading-none tabular-nums">
+                      <div className="text-xl md:text-2xl font-extrabold text-white tracking-tight leading-none tabular-nums">
                         {yearGrid.year}
                       </div>
-                      <div className="text-[11px] text-zinc-400 font-medium mt-1 tabular-nums">
+                      <div className="text-[11px] md:text-xs text-zinc-400 font-medium mt-1 tabular-nums">
                         {yearGrid.yearWorkouts} {isEn ? 'workouts' : 'трен.'}
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-x-3.5 sm:gap-x-5 gap-y-2.5">
+                    <div className="grid grid-cols-3 md:grid-cols-4 gap-x-3.5 sm:gap-x-6 md:gap-x-6 lg:gap-x-7 gap-y-2.5 md:gap-y-3.5">
                       {yearGrid.months.map((m) => (
-                        <div key={m.label} className="space-y-1">
-                          <div className="text-[9px] font-bold text-zinc-400 leading-none">{m.label}</div>
-                          <div className="inline-grid grid-cols-7 gap-[2px]">
+                        <div key={m.label} className="space-y-1 md:space-y-1.5">
+                          <div className="text-[9px] sm:text-[10px] md:text-[11px] font-bold text-zinc-400 leading-none">
+                            {m.label}
+                          </div>
+                          <div className="inline-grid grid-cols-7 gap-[2px] md:gap-[3px]">
                             {m.cells.map((cell, cIdx) => {
                               if (cell === 'empty') {
-                                return <span key={cIdx} className="w-2 h-2 sm:w-[9px] sm:h-[9px]" />;
+                                return <span key={cIdx} className={YEAR_CELL_SIZE} />;
                               }
                               return (
                                 <span
                                   key={cIdx}
                                   className={clsx(
-                                    'w-2 h-2 sm:w-[9px] sm:h-[9px] rounded-[2px]',
+                                    YEAR_CELL_SIZE,
+                                    'rounded-[2px] md:rounded-[3px]',
                                     cell === 'pr'
                                       ? 'bg-orange-500'
                                       : cell === 'workout'
@@ -1001,13 +1005,13 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-4 text-[10px] text-zinc-400 pt-0.5">
+                    <div className="flex items-center gap-4 text-[10px] md:text-xs text-zinc-400 pt-0.5">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-[3px] bg-[#D4FF33]" />
+                        <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-[3px] bg-[#D4FF33]" />
                         <span>{isEn ? 'Workout' : 'Тренировка'}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-[3px] bg-orange-500" />
+                        <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-[3px] bg-orange-500" />
                         <span>{isEn ? 'PR day' : 'PR день'}</span>
                       </div>
                     </div>
