@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Calendar, Clock, Flame, Weight, HeartPulse, FileText, CheckCircle2, Trash2, Pencil } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, Flame, Weight, HeartPulse, FileText, CheckCircle2, Trash2, Pencil, Share2 } from 'lucide-react';
 import type { WorkoutSession, SessionSet } from '../../types';
 import { sessionsApi } from '../../api/sessions';
 import { useSessionStore } from '../../stores/sessionStore';
+import { WorkoutCelebration } from './WorkoutCelebration';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
@@ -23,6 +24,7 @@ export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, o
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isReopening, setIsReopening] = useState(false);
+  const [showCardsView, setShowCardsView] = useState(false);
 
   const handleReopen = async () => {
     setIsReopening(true);
@@ -85,15 +87,35 @@ export const SessionDetailView: React.FC<SessionDetailViewProps> = ({ session, o
     });
   };
 
+  if (showCardsView) {
+    return (
+      <WorkoutCelebration
+        session={session}
+        onDone={() => setShowCardsView(false)}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Навигация назад и действия */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <Button variant="outline" size="sm" onClick={onBack} className="rounded-xl">
           <ArrowLeft className="w-4 h-4 mr-1.5" />
           {isEn ? 'Back to list' : 'Назад к списку'}
         </Button>
         <div className="flex items-center gap-2 flex-wrap">
+          {session.is_completed && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setShowCardsView(true)}
+              className="rounded-full"
+            >
+              <Share2 className="w-3.5 h-3.5 mr-1.5" />
+              {isEn ? 'Cards' : 'Карточки'}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"

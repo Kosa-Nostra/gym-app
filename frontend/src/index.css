@@ -48,6 +48,14 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Custom scrollbar for modern matte dark look */
 ::-webkit-scrollbar {
   width: 6px;

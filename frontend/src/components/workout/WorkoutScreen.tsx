@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
   Clock,
@@ -12,14 +13,13 @@ import {
   Dumbbell,
   Plus,
   Activity,
-  Award,
-  ArrowRight,
 } from 'lucide-react';
 import { useSessionStore } from '../../stores/sessionStore';
 import { useExercises } from '../../hooks/useQueries';
 import type { CompleteSetData, SessionSet, Exercise, WorkoutSession } from '../../types';
 import { ExerciseCard } from './ExerciseCard';
 import { ExercisePickerModal } from './ExercisePickerModal';
+import { WorkoutCelebration } from './WorkoutCelebration';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
@@ -31,6 +31,7 @@ export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ onViewCompleted })
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const {
     activeSession,
@@ -106,99 +107,14 @@ export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ onViewCompleted })
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  // Экран поздравления после успешного завершения тренировки (в стиле референсов №3 и №4)
+  // Экран итогов и карточек после успешного завершения тренировки
   if (finishedSummary) {
-    const startMs = new Date(finishedSummary.start_time).getTime();
-    const endMs = finishedSummary.end_time ? new Date(finishedSummary.end_time).getTime() : Date.now();
-    const durationMin = Math.max(1, Math.round((endMs - startMs) / 60000));
-
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#090A0C] min-h-[540px] flex flex-col justify-between p-6 sm:p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
-        {/* Размытое фото спринтера на фоне */}
-        <img
-          src="/images/celebration-sprint-bw.jpg"
-          alt=""
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-40 blur-[2px] scale-105"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090A0C]/85 via-[#090A0C]/55 to-[#090A0C]" />
-
-        <div className="relative z-10 flex justify-center pt-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4FF33]/15 backdrop-blur-md border border-[#D4FF33]/35 text-[11px] font-bold text-[#D4FF33] uppercase tracking-wider">
-            <Award className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Session Logged' : 'Тренировка записана'}</span>
-          </div>
-        </div>
-
-        <div className="relative z-10 text-center space-y-4 my-auto py-8">
-          <div className="w-16 h-16 rounded-full bg-[#D4FF33] text-[#090A0C] flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(212,255,51,0.5)]">
-            <CheckCircle2 className="w-8 h-8 stroke-[2.5]" />
-          </div>
-
-          <div className="space-y-1.5">
-            <h2 className="text-3xl font-extrabold text-white tracking-tight">
-              {isEn ? 'Great Work!' : 'Отличная работа!'}
-            </h2>
-            <p className="text-xs text-zinc-300 max-w-xs mx-auto leading-relaxed">
-              {isEn
-                ? 'All metrics and autoregulation recommendations have been saved.'
-                : 'Все подходы, тоннаж и отклики авторегуляции сохранены в вашу историю.'}
-            </p>
-          </div>
-
-          {/* 3 стеклянные капсулы итогов */}
-          <div className="grid grid-cols-3 gap-2.5 pt-2">
-            <div className="rounded-2xl bg-[#14161B]/75 backdrop-blur-xl border border-white/[0.1] p-3 text-center">
-              <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                {isEn ? 'Time' : 'Время'}
-              </div>
-              <div className="text-lg font-extrabold text-white tabular-nums mt-0.5">
-                {durationMin} <span className="text-[11px] text-zinc-400 font-medium">{isEn ? 'm' : 'м'}</span>
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-[#14161B]/75 backdrop-blur-xl border border-white/[0.1] p-3 text-center">
-              <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                {isEn ? 'Tonnage' : 'Тоннаж'}
-              </div>
-              <div className="text-lg font-extrabold text-[#D4FF33] tabular-nums mt-0.5">
-                {Math.round(finishedSummary.total_tonnage)}{' '}
-                <span className="text-[11px] text-zinc-400 font-medium">{isEn ? 'kg' : 'кг'}</span>
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-[#14161B]/75 backdrop-blur-xl border border-white/[0.1] p-3 text-center">
-              <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                Hard Sets
-              </div>
-              <div className="text-lg font-extrabold text-white tabular-nums mt-0.5">
-                {finishedSummary.hard_sets_count}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative z-10 space-y-2.5">
-          <Button
-            fullWidth
-            size="lg"
-            variant="primary"
-            onClick={() => navigate('/', { replace: true })}
-          >
-            <span>{isEn ? 'Done' : 'Готово'}</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-          {onViewCompleted && (
-            <Button
-              fullWidth
-              variant="outline"
-              className="backdrop-blur-md"
-              onClick={() => onViewCompleted(finishedSummary)}
-            >
-              {isEn ? 'View Workout Breakdown' : 'Подробный отчёт'}
-            </Button>
-          )}
-        </div>
-      </div>
+      <WorkoutCelebration
+        session={finishedSummary}
+        onDone={() => navigate('/', { replace: true })}
+        onViewDetails={onViewCompleted ? () => onViewCompleted(finishedSummary) : undefined}
+      />
     );
   }
 
@@ -270,6 +186,8 @@ export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ onViewCompleted })
         notes: notes || undefined,
       });
       setIsFinishModalOpen(false);
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
       if (finished) {
         setFinishedSummary(finished);
       } else {
