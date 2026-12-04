@@ -5,6 +5,7 @@ import { Plus, Trash2, ArrowLeft, Save, Edit3, Dumbbell } from 'lucide-react';
 import { useCreateProgram, useUpdateProgram, useProgram, useExercises } from '../../hooks/useQueries';
 import type { PeriodizationType, WorkoutCreate, WorkoutExerciseCreate, Exercise } from '../../types';
 import { Input } from '../ui/Input';
+import { NumericInput } from '../ui/NumericInput';
 import { Button } from '../ui/Button';
 import { ExercisePickerModal } from '../workout/ExercisePickerModal';
 import {
@@ -259,12 +260,12 @@ export const ProgramForm: React.FC = () => {
             <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
               {isEn ? 'Number of microcycles' : 'Количество микроциклов'}
             </label>
-            <input
-              type="number"
-              min="1"
-              max="52"
+            <NumericInput
+              min={1}
+              max={52}
+              fallback={1}
               value={microcyclesCount}
-              onChange={(e) => setMicrocyclesCount(Number(e.target.value))}
+              onChange={setMicrocyclesCount}
               className="w-full px-3.5 py-2.5 bg-[#0D0E12] border border-white/[0.09] rounded-2xl text-xs text-zinc-100 tabular-nums focus:outline-none focus:border-[#D4FF33]"
             />
           </div>
@@ -393,18 +394,13 @@ export const ProgramForm: React.FC = () => {
                         <label className="block text-[10px] uppercase font-bold text-zinc-500 mb-1">
                           {t('programs.sets')}
                         </label>
-                        <input
-                          type="number"
-                          min="1"
-                          max="20"
+                        <NumericInput
+                          min={1}
+                          max={20}
+                          fallback={1}
                           value={ex.target_sets_count}
-                          onChange={(e) =>
-                            updateExerciseField(
-                              dayIdx,
-                              exIdx,
-                              'target_sets_count',
-                              Number(e.target.value)
-                            )
+                          onChange={(val) =>
+                            updateExerciseField(dayIdx, exIdx, 'target_sets_count', val)
                           }
                           className="w-full px-2 py-1.5 bg-[#14161B] border border-white/[0.08] rounded-xl text-center text-zinc-100 focus:outline-none focus:border-[#D4FF33]"
                         />
@@ -414,14 +410,12 @@ export const ProgramForm: React.FC = () => {
                         <label className="block text-[10px] uppercase font-bold text-zinc-500 mb-1">
                           {t('programs.reps')}
                         </label>
-                        <input
-                          type="number"
-                          min="1"
-                          max="50"
+                        <NumericInput
+                          min={1}
+                          max={50}
+                          fallback={1}
                           value={ex.target_reps}
-                          onChange={(e) =>
-                            updateExerciseField(dayIdx, exIdx, 'target_reps', Number(e.target.value))
-                          }
+                          onChange={(val) => updateExerciseField(dayIdx, exIdx, 'target_reps', val)}
                           className="w-full px-2 py-1.5 bg-[#14161B] border border-white/[0.08] rounded-xl text-center text-zinc-100 focus:outline-none focus:border-[#D4FF33]"
                         />
                       </div>
@@ -430,15 +424,13 @@ export const ProgramForm: React.FC = () => {
                         <label className="block text-[10px] uppercase font-bold text-zinc-500 mb-1">
                           RPE
                         </label>
-                        <input
-                          type="number"
-                          step="0.5"
-                          min="6.0"
-                          max="10.0"
+                        <NumericInput
+                          allowDecimal
+                          min={6}
+                          max={10}
+                          fallback={8}
                           value={ex.target_rpe}
-                          onChange={(e) =>
-                            updateExerciseField(dayIdx, exIdx, 'target_rpe', Number(e.target.value))
-                          }
+                          onChange={(val) => updateExerciseField(dayIdx, exIdx, 'target_rpe', val)}
                           className="w-full px-2 py-1.5 bg-[#14161B] border border-white/[0.08] rounded-xl text-center text-[#D4FF33] font-extrabold focus:outline-none focus:border-[#D4FF33]"
                         />
                       </div>

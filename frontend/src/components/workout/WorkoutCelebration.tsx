@@ -884,50 +884,54 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
             {/* ─── Карточка 6: Точечная карта года (5-й скриншот) ─── */}
             {card.id === 'year' && (
               <>
-                <div className="relative z-10 space-y-3">
-                  <div className="flex items-baseline justify-between">
-                    <div className="text-lg font-extrabold text-white tabular-nums">{yearGrid.year}</div>
-                    <div className="text-[11px] text-zinc-400 font-semibold tabular-nums">
-                      {yearGrid.yearWorkouts} {isEn ? 'workouts' : 'трен.'}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-x-2.5 gap-y-2.5">
-                    {yearGrid.months.map((m) => (
-                      <div key={m.label} className="space-y-1">
-                        <div className="text-[9px] font-bold text-zinc-400">{m.label}</div>
-                        <div className="grid grid-cols-7 gap-[2px]">
-                          {m.cells.map((cell, cIdx) => {
-                            if (cell === 'empty') {
-                              return <span key={cIdx} className="w-2 h-2" />;
-                            }
-                            return (
-                              <span
-                                key={cIdx}
-                                className={clsx(
-                                  'w-2 h-2 rounded-[2px]',
-                                  cell === 'pr'
-                                    ? 'bg-orange-500'
-                                    : cell === 'workout'
-                                    ? 'bg-[#D4FF33]'
-                                    : 'bg-white/[0.09]'
-                                )}
-                              />
-                            );
-                          })}
-                        </div>
+                <div className="relative z-10 flex-1 flex flex-col justify-center">
+                  <div className="w-fit max-w-full mx-auto space-y-3">
+                    <div>
+                      <div className="text-xl font-extrabold text-white tracking-tight leading-none tabular-nums">
+                        {yearGrid.year}
                       </div>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-4 text-[10px] text-zinc-400 pt-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#D4FF33]" />
-                      <span>{isEn ? 'Workout' : 'Тренировка'}</span>
+                      <div className="text-[11px] text-zinc-400 font-medium mt-1 tabular-nums">
+                        {yearGrid.yearWorkouts} {isEn ? 'workouts' : 'трен.'}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-orange-500" />
-                      <span>{isEn ? 'PR day' : 'PR день'}</span>
+
+                    <div className="grid grid-cols-3 gap-x-3.5 sm:gap-x-5 gap-y-2.5">
+                      {yearGrid.months.map((m) => (
+                        <div key={m.label} className="space-y-1">
+                          <div className="text-[9px] font-bold text-zinc-400 leading-none">{m.label}</div>
+                          <div className="inline-grid grid-cols-7 gap-[2px]">
+                            {m.cells.map((cell, cIdx) => {
+                              if (cell === 'empty') {
+                                return <span key={cIdx} className="w-2 h-2 sm:w-[9px] sm:h-[9px]" />;
+                              }
+                              return (
+                                <span
+                                  key={cIdx}
+                                  className={clsx(
+                                    'w-2 h-2 sm:w-[9px] sm:h-[9px] rounded-[2px]',
+                                    cell === 'pr'
+                                      ? 'bg-orange-500'
+                                      : cell === 'workout'
+                                      ? 'bg-[#D4FF33]'
+                                      : 'bg-white/[0.11]'
+                                  )}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-4 text-[10px] text-zinc-400 pt-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-[3px] bg-[#D4FF33]" />
+                        <span>{isEn ? 'Workout' : 'Тренировка'}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-[3px] bg-orange-500" />
+                        <span>{isEn ? 'PR day' : 'PR день'}</span>
+                      </div>
                     </div>
                   </div>
                 </div>

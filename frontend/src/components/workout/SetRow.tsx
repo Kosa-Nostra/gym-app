@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import type { SessionSet, CompleteSetData } from '../../types';
 import { RPESelector } from './RPESelector';
 import { SwipeableRow } from '../ui/SwipeableRow';
+import { NumericInput } from '../ui/NumericInput';
 
 interface SetRowProps {
   set: SessionSet;
@@ -53,6 +54,66 @@ export const SetRow: React.FC<SetRowProps> = ({
     setIsRpeOpen(false);
     setIsCollapsed(true);
   };
+
+  const setInputsBlock = (
+    <>
+      <div className="relative z-10 grid grid-cols-3 gap-2">
+        <div>
+          <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
+            {isEn ? 'Weight (kg)' : 'Вес (кг)'}
+          </label>
+          <NumericInput
+            allowDecimal
+            min={0}
+            fallback={0}
+            value={factWeight}
+            onChange={setFactWeight}
+            className="w-full px-2.5 py-2 bg-[#0D0E12] border border-white/[0.09] rounded-xl text-center text-sm font-bold text-white tabular-nums focus:outline-none focus:border-[#D4FF33]"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
+            {isEn ? 'Reps' : 'Повторы'}
+          </label>
+          <NumericInput
+            min={1}
+            max={50}
+            fallback={1}
+            value={factReps}
+            onChange={setFactReps}
+            className="w-full px-2.5 py-2 bg-[#0D0E12] border border-white/[0.09] rounded-xl text-center text-sm font-bold text-white tabular-nums focus:outline-none focus:border-[#D4FF33]"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
+            {isEn ? 'Fact RPE' : 'RPE Факт'}
+          </label>
+          <button
+            type="button"
+            onClick={() => setIsRpeOpen(!isRpeOpen)}
+            className="w-full px-2.5 py-2 bg-[#D4FF33]/12 border border-[#D4FF33]/35 rounded-xl text-center text-sm font-extrabold text-[#D4FF33] tabular-nums flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
+          >
+            <span>{factRpe.toFixed(1)}</span>
+            <ChevronDown className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+
+      {isRpeOpen && (
+        <div className="relative z-10 p-3 bg-[#0D0E12] border border-white/[0.08] rounded-2xl animate-in slide-in-from-top-2 duration-150">
+          <RPESelector
+            value={factRpe}
+            onChange={(val) => {
+              setFactRpe(val);
+              setIsRpeOpen(false);
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
 
   const content = (() => {
     if (set.is_completed) {
@@ -137,60 +198,7 @@ export const SetRow: React.FC<SetRowProps> = ({
             </div>
           </div>
 
-          <div className="relative z-10 grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
-                {isEn ? 'Weight (kg)' : 'Вес (кг)'}
-              </label>
-              <input
-                type="number"
-                step="0.5"
-                value={factWeight}
-                onChange={(e) => setFactWeight(Number(e.target.value))}
-                className="w-full px-2.5 py-2 bg-[#0D0E12] border border-white/[0.09] rounded-xl text-center text-sm font-bold text-white tabular-nums focus:outline-none focus:border-[#D4FF33]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
-                {isEn ? 'Reps' : 'Повторы'}
-              </label>
-              <input
-                type="number"
-                min="1"
-                max="50"
-                value={factReps}
-                onChange={(e) => setFactReps(Number(e.target.value))}
-                className="w-full px-2.5 py-2 bg-[#0D0E12] border border-white/[0.09] rounded-xl text-center text-sm font-bold text-white tabular-nums focus:outline-none focus:border-[#D4FF33]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
-                {isEn ? 'Fact RPE' : 'RPE Факт'}
-              </label>
-              <button
-                type="button"
-                onClick={() => setIsRpeOpen(!isRpeOpen)}
-                className="w-full px-2.5 py-2 bg-[#D4FF33]/12 border border-[#D4FF33]/35 rounded-xl text-center text-sm font-extrabold text-[#D4FF33] tabular-nums flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
-              >
-                <span>{factRpe.toFixed(1)}</span>
-                <ChevronDown className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-
-          {isRpeOpen && (
-            <div className="relative z-10 p-3 bg-[#0D0E12] border border-white/[0.08] rounded-2xl animate-in slide-in-from-top-2 duration-150">
-              <RPESelector
-                value={factRpe}
-                onChange={(val) => {
-                  setFactRpe(val);
-                  setIsRpeOpen(false);
-                }}
-              />
-            </div>
-          )}
+          {setInputsBlock}
 
           <button
             type="button"
@@ -247,60 +255,7 @@ export const SetRow: React.FC<SetRowProps> = ({
         </div>
 
         {/* Капсулы ввода веса, повторений и RPE */}
-        <div className="relative z-10 grid grid-cols-3 gap-2">
-          <div>
-            <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
-              {isEn ? 'Weight (kg)' : 'Вес (кг)'}
-            </label>
-            <input
-              type="number"
-              step="0.5"
-              value={factWeight}
-              onChange={(e) => setFactWeight(Number(e.target.value))}
-              className="w-full px-2.5 py-2 bg-[#0D0E12] border border-white/[0.09] rounded-xl text-center text-sm font-bold text-white tabular-nums focus:outline-none focus:border-[#D4FF33]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
-              {isEn ? 'Reps' : 'Повторы'}
-            </label>
-            <input
-              type="number"
-              min="1"
-              max="50"
-              value={factReps}
-              onChange={(e) => setFactReps(Number(e.target.value))}
-              className="w-full px-2.5 py-2 bg-[#0D0E12] border border-white/[0.09] rounded-xl text-center text-sm font-bold text-white tabular-nums focus:outline-none focus:border-[#D4FF33]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[10px] uppercase font-bold text-zinc-400 mb-1">
-              {isEn ? 'Fact RPE' : 'RPE Факт'}
-            </label>
-            <button
-              type="button"
-              onClick={() => setIsRpeOpen(!isRpeOpen)}
-              className="w-full px-2.5 py-2 bg-[#D4FF33]/12 border border-[#D4FF33]/35 rounded-xl text-center text-sm font-extrabold text-[#D4FF33] tabular-nums flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
-            >
-              <span>{factRpe.toFixed(1)}</span>
-              <ChevronDown className="w-3 h-3" />
-            </button>
-          </div>
-        </div>
-
-        {isRpeOpen && (
-          <div className="relative z-10 p-3 bg-[#0D0E12] border border-white/[0.08] rounded-2xl animate-in slide-in-from-top-2 duration-150">
-            <RPESelector
-              value={factRpe}
-              onChange={(val) => {
-                setFactRpe(val);
-                setIsRpeOpen(false);
-              }}
-            />
-          </div>
-        )}
+        {setInputsBlock}
 
         <button
           type="button"
