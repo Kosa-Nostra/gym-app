@@ -29,7 +29,17 @@ interface WorkoutCelebrationProps {
   onViewDetails?: () => void;
 }
 
-type BackdropId = 'matte' | 'bench' | 'sprint' | 'sled' | 'twilight' | 'custom';
+type BackdropId =
+  | 'matte'
+  | 'bench'
+  | 'sprint'
+  | 'sled'
+  | 'twilight'
+  | 'dips'
+  | 'treadmill'
+  | 'bike'
+  | 'ball'
+  | 'custom';
 
 interface PRInfo {
   exerciseId: string;
@@ -46,7 +56,41 @@ const PRESET_BACKDROPS: { id: Exclude<BackdropId, 'custom'>; labelRu: string; la
   { id: 'bench', labelRu: 'Жим', labelEn: 'Bench', img: '/images/hero-bench-bw.jpg' },
   { id: 'sled', labelRu: 'Сани', labelEn: 'Sled', img: '/images/hero-sled-motion.jpg' },
   { id: 'twilight', labelRu: 'Трек', labelEn: 'Track', img: '/images/hero-twilight-run.jpg' },
+  { id: 'dips', labelRu: 'Брусья', labelEn: 'Dips', img: '/images/prog-dips-bw.jpg' },
+  { id: 'treadmill', labelRu: 'Дорожка', labelEn: 'Treadmill', img: '/images/prog-treadmill-bw.jpg' },
+  { id: 'bike', labelRu: 'Вело', labelEn: 'Bike', img: '/images/prog-bike-bw.jpg' },
+  { id: 'ball', labelRu: 'Слэмбол', labelEn: 'Ball', img: '/images/prog-ball-motion.jpg' },
 ];
+
+const CARD_IDS = ['summary', 'record', 'progression', 'muscles', 'streak', 'year'] as const;
+
+/** Случайным образом назначает уникальный стартовый фон каждой карточке карусели. */
+function createInitialCardBackdrops(): Record<string, BackdropId> {
+  const pool = PRESET_BACKDROPS.filter((b) => b.img);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const initial: Record<string, BackdropId> = {};
+  CARD_IDS.forEach((id, idx) => {
+    initial[id] = pool[idx % pool.length]?.id ?? 'matte';
+  });
+  return initial;
+}
+
+const CardBackdropLayer: React.FC<{ imgSrc?: string | null }> = ({ imgSrc }) =>
+  imgSrc ? (
+    <>
+      <img
+        src={imgSrc}
+        alt=""
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-35 blur-[2px] scale-105"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090A0C]/75 via-[#090A0C]/60 to-[#090A0C]/90" />
+    </>
+  ) : (
+    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1A1C23] via-[#13151A] to-[#0E1014]" />
+  );
 
 export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
   session,
@@ -61,8 +105,10 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
   const { data: programs = [] } = usePrograms();
 
   const [activeCardIndex, setActiveCardIndex] = useState(0);
-  const [backdropMode, setBackdropMode] = useState<BackdropId>('matte');
-  const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
+  const [cardBackdrops, setCardBackdrops] = useState<Record<string, BackdropId>>(
+    createInitialCardBackdrops
+  );
+  const [cardCustomPhotos, setCardCustomPhotos] = useState<Record<string, string>>({});
   const [showBackdropPicker, setShowBackdropPicker] = useState(false);
   const [exportStatus, setExportStatus] = useState<'idle' | 'saving' | 'saved' | 'sharing'>('idle');
 
@@ -419,24 +465,31 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
     }
   };
 
+  const activeCardId = cards[activeCardIndex]?.id ?? cards[0]?.id ?? 'summary';
+  const activeBackdropMode: BackdropId = cardBackdrops[activeCardId] ?? 'matte';
+
+  const getCardBackdropImg = (cardId: string): string | undefined => {
+    const mode = cardBackdrops[cardId] ?? 'matte';
+    if (mode === 'custom') return cardCustomPhotos[cardId];
+    return PRESET_BACKDROPS.find((b) => b.id === mode)?.img;
+  };
+
   const handleCustomPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const targetCardId = activeCardId;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setCustomPhotoUrl(reader.result);
-        setBackdropMode('custom');
+        const resultUrl = reader.result;
+        setCardCustomPhotos((prev) => ({ ...prev, [targetCardId]: resultUrl }));
+        setCardBackdrops((prev) => ({ ...prev, [targetCardId]: 'custom' }));
         setShowBackdropPicker(false);
       }
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
-
-  const activeBackdropImg =
-    backdropMode === 'custom'
-      ? customPhotoUrl
-      : PRESET_BACKDROPS.find((b) => b.id === backdropMode)?.img;
 
   const captureActiveCardBlob = async (): Promise<Blob | null> => {
     const node = cardRefs.current[activeCardIndex];
@@ -516,21 +569,6 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
     </div>
   );
 
-  // Общий фон выбранной темы/фото внутри карточки
-  const CardBackdropLayer = () =>
-    activeBackdropImg ? (
-      <>
-        <img
-          src={activeBackdropImg}
-          alt=""
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-35 blur-[2px] scale-105"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090A0C]/75 via-[#090A0C]/60 to-[#090A0C]/90" />
-      </>
-    ) : (
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1A1C23] via-[#13151A] to-[#0E1014]" />
-    );
-
   return (
     <div className="space-y-4 pb-6 animate-in fade-in duration-300">
       {/* Верхняя шапка экрана поздравления */}
@@ -583,7 +621,7 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
             }}
             className="w-[86%] sm:w-[78%] shrink-0 snap-center relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#14161B] p-5 flex flex-col justify-between min-h-[430px] shadow-2xl"
           >
-            <CardBackdropLayer />
+            <CardBackdropLayer imgSrc={getCardBackdropImg(card.id)} />
 
             {/* ─── Карточка 1: Сводка тренировки ─── */}
             {card.id === 'summary' && (
@@ -920,13 +958,13 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
       {showBackdropPicker && (
         <div className="rounded-2xl bg-[#14161B] border border-white/[0.1] p-3 flex items-center gap-2 overflow-x-auto no-scrollbar animate-in fade-in slide-in-from-bottom-2 duration-150">
           {PRESET_BACKDROPS.map((b) => {
-            const isActive = backdropMode === b.id;
+            const isActive = activeBackdropMode === b.id;
             return (
               <button
                 key={b.id}
                 type="button"
                 onClick={() => {
-                  setBackdropMode(b.id);
+                  setCardBackdrops((prev) => ({ ...prev, [activeCardId]: b.id }));
                   setShowBackdropPicker(false);
                 }}
                 className={clsx(
@@ -956,13 +994,13 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
             onClick={() => fileInputRef.current?.click()}
             className={clsx(
               'shrink-0 flex flex-col items-center gap-1 cursor-pointer group',
-              backdropMode === 'custom' ? 'text-[#D4FF33]' : 'text-zinc-400'
+              activeBackdropMode === 'custom' ? 'text-[#D4FF33]' : 'text-zinc-400'
             )}
           >
             <div
               className={clsx(
                 'w-11 h-11 rounded-xl border-2 border-dashed flex items-center justify-center bg-white/[0.04] transition',
-                backdropMode === 'custom'
+                activeBackdropMode === 'custom'
                   ? 'border-[#D4FF33] text-[#D4FF33]'
                   : 'border-white/20 text-zinc-300 group-hover:border-white/40'
               )}
@@ -992,7 +1030,7 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
           <div
             className={clsx(
               'w-12 h-12 rounded-full border flex items-center justify-center transition active:scale-95',
-              showBackdropPicker || backdropMode !== 'matte'
+              showBackdropPicker || activeBackdropMode !== 'matte'
                 ? 'bg-[#D4FF33]/15 border-[#D4FF33] text-[#D4FF33]'
                 : 'bg-[#14161B] border-white/[0.1] text-zinc-200 group-hover:border-white/25'
             )}
