@@ -5,7 +5,6 @@ import {
   Award,
   Check,
   Download,
-  Dumbbell,
   Flame,
   Image as ImageIcon,
   Share2,
@@ -14,7 +13,6 @@ import {
   Activity,
   ArrowUpRight,
   ArrowDownRight,
-  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import type { WorkoutSession, SessionSet } from '../../types';
@@ -22,6 +20,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useExercises, usePrograms, useSessionsHistory } from '../../hooks/useQueries';
 import { getMuscleLabel } from '../../utils/exerciseEquipment';
 import { Button } from '../ui/Button';
+import { MuscleBodyMap, getMuscleHeatColor } from './MuscleBodyMap';
 
 interface WorkoutCelebrationProps {
   session: WorkoutSession;
@@ -323,8 +322,8 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
     };
   }, [session.sets, isEn]);
 
-  // Нагрузка по мышечным группам (для карточки-заглушки силуэта мышц)
-  const muscleBreakdown = useMemo(() => {
+  // Нагрузка по мышечным группам для тепловой карты и списка под силуэтом
+  const { muscleCounts, muscleBreakdown } = useMemo(() => {
     const exMuscleMap = new Map<string, string>();
     for (const ex of exercises) {
       exMuscleMap.set(ex.id, ex.primary_muscle);
@@ -339,7 +338,7 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
       counts[m] = (counts[m] || 0) + 1;
     }
 
-    return Object.entries(counts)
+    const items = Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)
       .map(([muscle, count]) => ({
@@ -347,6 +346,8 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
         label: getMuscleLabel(muscle, i18n.language),
         count,
       }));
+
+    return { muscleCounts: counts, muscleBreakdown: items };
   }, [exercises, session.sets, i18n.language]);
 
   // Недельный стрик (подряд идущие недели Пн-Вс с тренировками)
@@ -887,10 +888,10 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
               </>
             )}
 
-            {/* ─── Карточка 4: Заглушка силуэта мышц (3-й скриншот) ─── */}
+            {/* ─── Карточка 4: Анатомическая карта мышц (3-й скриншот) ─── */}
             {card.id === 'muscles' && (
               <>
-                <div className="relative z-10 space-y-4 flex-1 flex flex-col justify-between">
+                <div className="relative z-10 space-y-3 flex-1 flex flex-col justify-between">
                   <div className="text-center">
                     <div className="text-[11px] font-bold uppercase tracking-widest text-white">
                       {workoutTitle}
@@ -900,26 +901,22 @@ export const WorkoutCelebration: React.FC<WorkoutCelebrationProps> = ({
                     </div>
                   </div>
 
-                  {/* Заглушка под будущий SVG-силуэт */}
-                  <div className="my-auto rounded-2xl border border-dashed border-white/[0.14] bg-black/30 p-6 flex flex-col items-center justify-center text-center space-y-2.5 min-h-[175px]">
-                    <div className="flex items-center gap-3 text-zinc-500">
-                      <Dumbbell className="w-6 h-6 text-[#D4FF33]/80" />
-                      <Sparkles className="w-5 h-5 text-zinc-400" />
-                    </div>
-                    <div className="text-xs font-bold text-zinc-200">
-                      {isEn ? 'Muscle Heatmap Silhouette' : 'Силуэт карты мышц'}
-                    </div>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-[10px] font-semibold text-zinc-400">
-                      {isEn ? 'Coming soon' : 'Появится позже'}
-                    </span>
+                  <div className="my-auto py-1 flex items-center justify-center">
+                    <MuscleBodyMap
+                      muscleCounts={muscleCounts}
+                      className="w-full max-w-[265px] sm:max-w-[300px] h-auto"
+                    />
                   </div>
 
-                  {/* Реальное распределение подходов по мышцам снизу как на скрине */}
+                  {/* Реальное распределение подходов по мышцам снизу с цветами интенсивности */}
                   <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] pt-1">
                     {muscleBreakdown.length > 0 ? (
                       muscleBreakdown.map((m) => (
                         <div key={m.muscle} className="flex items-center gap-1.5 text-zinc-200 font-medium">
-                          <span className="w-2 h-2 rounded-full bg-[#D4FF33]" />
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: getMuscleHeatColor(m.count) }}
+                          />
                           <span>{m.label}</span>
                           <span className="text-zinc-400 font-bold tabular-nums">{m.count}</span>
                         </div>
