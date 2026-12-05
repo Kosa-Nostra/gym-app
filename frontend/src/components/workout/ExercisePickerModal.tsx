@@ -275,22 +275,13 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                         key={opt.id}
                         type="button"
                         onClick={() => setSelectedMuscle(opt.id)}
-                        className={`pl-1.5 pr-3 py-1 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer font-semibold flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer font-semibold flex items-center gap-1.5 ${
                           isActive
                             ? 'bg-[#D4FF33] text-[#090A0C] shadow-md shadow-[#D4FF33]/25'
                             : 'bg-[#14161B] border border-white/[0.08] text-zinc-400 hover:text-zinc-100'
                         }`}
                         title={`${opt.labelEn} (${opt.labelRu})`}
                       >
-                        <span
-                          className={`w-6 h-6 rounded-full overflow-hidden shrink-0 flex items-center justify-center border ${
-                            isActive
-                              ? 'bg-[#090A0C] border-[#090A0C]/20'
-                              : 'bg-[#0D0E12] border-white/[0.08]'
-                          }`}
-                        >
-                          <MusclePreviewIcon muscleId={opt.id} className="w-full h-full" />
-                        </span>
                         <span>{primaryLabel}</span>
                       </button>
                     );
