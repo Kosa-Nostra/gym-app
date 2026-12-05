@@ -226,9 +226,19 @@ interface HalfFigureProps {
   regions: MuscleRegion[];
   heat: Record<string, number>;
   detailLines: React.ReactNode;
+  getColor?: (count: number) => string;
+  strokeWidth?: number;
 }
 
-const BodyFigure: React.FC<HalfFigureProps> = ({ regions, heat, detailLines }) => {
+const LIME_ACTIVE_FILL = '#D4FF33';
+
+const BodyFigure: React.FC<HalfFigureProps> = ({
+  regions,
+  heat,
+  detailLines,
+  getColor = getMuscleHeatColor,
+  strokeWidth = 1,
+}) => {
   const renderHalf = (sideKey: string) => (
     <>
       <path d={HALF_BODY_FILL} fill={BODY_BASE_FILL} />
@@ -236,13 +246,13 @@ const BodyFigure: React.FC<HalfFigureProps> = ({ regions, heat, detailLines }) =
         d={HALF_BODY_PATH_BODY}
         fill="none"
         stroke={CONTOUR_STROKE}
-        strokeWidth="1.25"
+        strokeWidth={strokeWidth * 1.25}
         strokeLinejoin="round"
         strokeLinecap="round"
       />
       {regions.map((region) => {
         const count = heat[region.muscle] || 0;
-        const fill = getMuscleHeatColor(count);
+        const fill = getColor(count);
         const isActive = count > 0;
         return region.paths.map((d, idx) => (
           <path
@@ -251,7 +261,7 @@ const BodyFigure: React.FC<HalfFigureProps> = ({ regions, heat, detailLines }) =
             fill={fill}
             fillOpacity={isActive ? 0.96 : 1}
             stroke={CONTOUR_STROKE}
-            strokeWidth="1"
+            strokeWidth={strokeWidth}
             strokeLinejoin="round"
           />
         ));
@@ -268,6 +278,57 @@ const BodyFigure: React.FC<HalfFigureProps> = ({ regions, heat, detailLines }) =
   );
 };
 
+const FrontBodyGroup: React.FC<{
+  heat: Record<string, number>;
+  getColor?: (count: number) => string;
+  strokeWidth?: number;
+}> = ({ heat, getColor, strokeWidth = 1 }) => (
+  <BodyFigure
+    regions={FRONT_HALF_MUSCLES}
+    heat={heat}
+    getColor={getColor}
+    strokeWidth={strokeWidth}
+    detailLines={
+      <g fill="none" stroke={CONTOUR_STROKE} strokeWidth={strokeWidth * 0.95} strokeOpacity="0.65">
+        {/* Ключица, нижняя линия таза и коленная чашечка */}
+        <path d="M 103 65.5 Q 116 63.5 128 65" />
+        <path d="M 123 151 Q 113 164 103 173" />
+        <ellipse cx="118" cy="247" rx="5.5" ry="6.5" />
+      </g>
+    }
+  />
+);
+
+const BackBodyGroup: React.FC<{
+  heat: Record<string, number>;
+  getColor?: (count: number) => string;
+  strokeWidth?: number;
+}> = ({ heat, getColor, strokeWidth = 1 }) => (
+  <>
+    <BodyFigure
+      regions={BACK_HALF_MUSCLES}
+      heat={heat}
+      getColor={getColor}
+      strokeWidth={strokeWidth}
+      detailLines={
+        <g fill="none" stroke={CONTOUR_STROKE} strokeWidth={strokeWidth * 0.95} strokeOpacity="0.65">
+          {/* Линия ахиллова сухожилия */}
+          <path d="M 116 298 L 116 316" />
+        </g>
+      }
+    />
+    <line
+      x1="100"
+      y1="54"
+      x2="100"
+      y2="148"
+      stroke={CONTOUR_STROKE}
+      strokeWidth={strokeWidth * 0.95}
+      strokeOpacity="0.55"
+    />
+  </>
+);
+
 export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({ muscleCounts, className }) => {
   const heat = useMemo(() => expandMuscleHeat(muscleCounts), [muscleCounts]);
 
@@ -280,42 +341,119 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({ muscleCounts, clas
     >
       {/* Вид спереди */}
       <g transform="translate(0, 0)">
-        <BodyFigure
-          regions={FRONT_HALF_MUSCLES}
-          heat={heat}
-          detailLines={
-            <g fill="none" stroke={CONTOUR_STROKE} strokeWidth="0.95" strokeOpacity="0.65">
-              {/* Ключица, нижняя линия таза и коленная чашечка */}
-              <path d="M 103 65.5 Q 116 63.5 128 65" />
-              <path d="M 123 151 Q 113 164 103 173" />
-              <ellipse cx="118" cy="247" rx="5.5" ry="6.5" />
-            </g>
-          }
-        />
+        <FrontBodyGroup heat={heat} />
       </g>
 
       {/* Вид сзади */}
       <g transform="translate(200, 0)">
-        <BodyFigure
-          regions={BACK_HALF_MUSCLES}
-          heat={heat}
-          detailLines={
-            <g fill="none" stroke={CONTOUR_STROKE} strokeWidth="0.95" strokeOpacity="0.65">
-              {/* Линия ахиллова сухожилия */}
-              <path d="M 116 298 L 116 316" />
-            </g>
-          }
-        />
-        <line
-          x1="100"
-          y1="54"
-          x2="100"
-          y2="148"
-          stroke={CONTOUR_STROKE}
-          strokeWidth="0.95"
-          strokeOpacity="0.55"
-        />
+        <BackBodyGroup heat={heat} />
       </g>
+    </svg>
+  );
+};
+
+interface MusclePreviewConfig {
+  side: 'front' | 'back' | 'both';
+  viewBox: string;
+  litMuscles: string[];
+}
+
+const ALL_MAJOR_FRONT = [
+  'chest',
+  'front_delts',
+  'middle_delts',
+  'biceps',
+  'forearms',
+  'abs',
+  'quadriceps',
+  'calves',
+];
+
+const ALL_MAJOR_BOTH = [
+  ...ALL_MAJOR_FRONT,
+  'rear_delts',
+  'triceps',
+  'lats',
+  'upper_back',
+  'lower_back',
+  'glutes',
+  'hamstrings',
+];
+
+const MUSCLE_PREVIEW_CONFIG: Record<string, MusclePreviewConfig> = {
+  all: { side: 'both', viewBox: '10 -12 380 380', litMuscles: ALL_MAJOR_BOTH },
+  chest: { side: 'front', viewBox: '54 42 92 92', litMuscles: ['chest'] },
+  front_delts: { side: 'front', viewBox: '100 46 68 68', litMuscles: ['front_delts'] },
+  middle_delts: { side: 'front', viewBox: '108 48 64 64', litMuscles: ['middle_delts'] },
+  rear_delts: { side: 'back', viewBox: '102 46 66 66', litMuscles: ['rear_delts'] },
+  biceps: { side: 'front', viewBox: '108 72 74 74', litMuscles: ['biceps'] },
+  triceps: { side: 'back', viewBox: '108 72 74 74', litMuscles: ['triceps'] },
+  forearms: { side: 'front', viewBox: '122 118 74 74', litMuscles: ['forearms'] },
+  lats: { side: 'back', viewBox: '48 68 104 104', litMuscles: ['lats'] },
+  upper_back: { side: 'back', viewBox: '50 38 100 100', litMuscles: ['upper_back'] },
+  lower_back: { side: 'back', viewBox: '58 92 84 84', litMuscles: ['lower_back'] },
+  neck: { side: 'front', viewBox: '64 20 72 72', litMuscles: ['neck'] },
+  abs: { side: 'front', viewBox: '56 82 88 88', litMuscles: ['abs'] },
+  glutes: { side: 'back', viewBox: '56 124 88 88', litMuscles: ['glutes'] },
+  hamstrings: { side: 'back', viewBox: '54 166 92 92', litMuscles: ['hamstrings'] },
+  quadriceps: { side: 'front', viewBox: '54 162 92 92', litMuscles: ['quadriceps'] },
+  abductors: { side: 'back', viewBox: '92 118 66 66', litMuscles: ['abductors'] },
+  adductors: { side: 'front', viewBox: '60 158 80 80', litMuscles: ['adductors'] },
+  calves: { side: 'back', viewBox: '54 234 92 92', litMuscles: ['calves'] },
+  olympic: {
+    side: 'front',
+    viewBox: '-64 4 328 328',
+    litMuscles: ['quadriceps', 'front_delts', 'upper_back', 'abs'],
+  },
+  full_body: { side: 'front', viewBox: '-64 4 328 328', litMuscles: ALL_MAJOR_FRONT },
+  other: { side: 'front', viewBox: '-64 4 328 328', litMuscles: [] },
+};
+
+const getLimeFill = (count: number): string => (count > 0 ? LIME_ACTIVE_FILL : UNWORKED_FILL);
+
+interface MusclePreviewIconProps {
+  muscleId: string;
+  className?: string;
+}
+
+/**
+ * Компактная превью-иконка конкретной группы мышц с прицельным SVG-зумом
+ * и подсветкой фирменным лаймом (#D4FF33).
+ */
+export const MusclePreviewIcon: React.FC<MusclePreviewIconProps> = ({ muscleId, className }) => {
+  const cfg = MUSCLE_PREVIEW_CONFIG[muscleId] ?? {
+    side: 'front',
+    viewBox: '-64 4 328 328',
+    litMuscles: [muscleId],
+  };
+
+  const heat = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const m of cfg.litMuscles) map[m] = 1;
+    return map;
+  }, [cfg.litMuscles]);
+
+  const sw = cfg.side === 'both' || muscleId === 'olympic' || muscleId === 'full_body' || muscleId === 'other' ? 1.1 : 0.9;
+
+  return (
+    <svg
+      viewBox={cfg.viewBox}
+      preserveAspectRatio="xMidYMid meet"
+      className={className}
+      aria-hidden="true"
+    >
+      {cfg.side === 'front' && <FrontBodyGroup heat={heat} getColor={getLimeFill} strokeWidth={sw} />}
+      {cfg.side === 'back' && <BackBodyGroup heat={heat} getColor={getLimeFill} strokeWidth={sw} />}
+      {cfg.side === 'both' && (
+        <>
+          <g transform="translate(0, 0)">
+            <FrontBodyGroup heat={heat} getColor={getLimeFill} strokeWidth={sw} />
+          </g>
+          <g transform="translate(200, 0)">
+            <BackBodyGroup heat={heat} getColor={getLimeFill} strokeWidth={sw} />
+          </g>
+        </>
+      )}
     </svg>
   );
 };

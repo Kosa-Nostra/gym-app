@@ -5,6 +5,7 @@ import type { Exercise, ExerciseStatsItem } from '../../types';
 import { Button } from '../ui/Button';
 import { exercisesApi } from '../../api/exercises';
 import { ExerciseHistoryModal } from './ExerciseHistoryModal';
+import { MusclePreviewIcon } from './MuscleBodyMap';
 import {
   EQUIPMENT_OPTIONS,
   MUSCLE_OPTIONS,
@@ -224,7 +225,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
               </div>
 
               {isMuscleGridExpanded ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-48 overflow-y-auto p-1 bg-[#090A0C] rounded-2xl border border-white/[0.07]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 max-h-52 overflow-y-auto p-1.5 bg-[#090A0C] rounded-2xl border border-white/[0.07]">
                   {MUSCLE_OPTIONS.map((opt) => {
                     const isActive = selectedMuscle === opt.id;
                     const primaryLabel = isEn ? opt.labelEn : opt.labelRu;
@@ -237,17 +238,28 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                           setSelectedMuscle(opt.id);
                           setIsMuscleGridExpanded(false);
                         }}
-                        className={`p-2.5 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-center text-xs border ${
+                        className={`p-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-2.5 text-xs border ${
                           isActive
                             ? 'bg-[#D4FF33] border-[#D4FF33] text-[#090A0C]'
                             : 'bg-[#14161B] border-white/[0.07] text-zinc-300 hover:border-white/[0.18]'
                         }`}
                       >
-                        <div className="font-bold truncate text-[11px] leading-tight">
-                          {primaryLabel}
+                        <div
+                          className={`w-9 h-9 rounded-lg overflow-hidden shrink-0 flex items-center justify-center border ${
+                            isActive
+                              ? 'bg-[#090A0C] border-[#090A0C]/20'
+                              : 'bg-[#0D0E12] border-white/[0.07]'
+                          }`}
+                        >
+                          <MusclePreviewIcon muscleId={opt.id} className="w-full h-full" />
                         </div>
-                        <div className={`text-[10px] truncate mt-0.5 ${isActive ? 'text-[#090A0C]/70' : 'text-zinc-500'}`}>
-                          {secondaryLabel}
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold truncate text-[11px] leading-tight">
+                            {primaryLabel}
+                          </div>
+                          <div className={`text-[10px] truncate mt-0.5 ${isActive ? 'text-[#090A0C]/70' : 'text-zinc-500'}`}>
+                            {secondaryLabel}
+                          </div>
                         </div>
                       </button>
                     );
@@ -263,13 +275,22 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                         key={opt.id}
                         type="button"
                         onClick={() => setSelectedMuscle(opt.id)}
-                        className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer font-semibold flex items-center gap-1.5 ${
+                        className={`pl-1.5 pr-3 py-1 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer font-semibold flex items-center gap-1.5 ${
                           isActive
                             ? 'bg-[#D4FF33] text-[#090A0C] shadow-md shadow-[#D4FF33]/25'
                             : 'bg-[#14161B] border border-white/[0.08] text-zinc-400 hover:text-zinc-100'
                         }`}
                         title={`${opt.labelEn} (${opt.labelRu})`}
                       >
+                        <span
+                          className={`w-6 h-6 rounded-full overflow-hidden shrink-0 flex items-center justify-center border ${
+                            isActive
+                              ? 'bg-[#090A0C] border-[#090A0C]/20'
+                              : 'bg-[#0D0E12] border-white/[0.08]'
+                          }`}
+                        >
+                          <MusclePreviewIcon muscleId={opt.id} className="w-full h-full" />
+                        </span>
                         <span>{primaryLabel}</span>
                       </button>
                     );
